@@ -1,0 +1,19 @@
+{
+  "generatedAt": "2026-12-14T06:37:03.437Z",
+  "note": "Deterministic harness; token counts are estimates. Live-model run replaces these numbers before publishing.",
+  "traced": true,
+  "before": {
+    "toolCalls": 6,
+    "sourceReads": 6,
+    "cacheHits": 0,
+    "estTokens": 781,
+    "passed": "6/6"
+  },
+  "after": {
+    "toolCalls": 6,
+    "sourceReads": 3,
+    "cacheHits": 3,
+    "estTokens": 388,
+    "passed": "6/6"
+  }
+}

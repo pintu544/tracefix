@@ -1,0 +1,1 @@
+{"dependencies":{"@sentry/node":"^10.0.0"},"description":"Trace a claim-checking agent with Sentry, find the wasteful tool call, fix it, prove before/after.","engines":{"node":">=20"},"name":"tracefix","private":true,"scripts":{"bench":"node src/bench.js","bench:write":"node src/bench.js --write","test":"node --test"},"type":"module","version":"0.1.0"}
