@@ -1,19 +1,103 @@
 {
-  "generatedAt": "2026-12-14T06:37:03.437Z",
-  "note": "Deterministic harness; token counts are estimates. Live-model run replaces these numbers before publishing.",
+  "generatedAt": "2026-12-16T04:07:42.228Z",
+  "note": "LIVE model bench: real Fireworks usage tokens, median of paired runs. Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once).",
+  "model": "accounts/fireworks/models/glm-5p3",
+  "provider": "Fireworks",
   "traced": true,
+  "runs": 3,
   "before": {
-    "toolCalls": 6,
     "sourceReads": 6,
     "cacheHits": 0,
-    "estTokens": 781,
-    "passed": "6/6"
+    "modelCalls": 6,
+    "promptTokens": 455,
+    "completionTokens": 529,
+    "totalTokens": 984,
+    "latencyMs": 11327,
+    "passed": "18/18"
   },
   "after": {
-    "toolCalls": 6,
     "sourceReads": 3,
     "cacheHits": 3,
-    "estTokens": 388,
-    "passed": "6/6"
-  }
+    "modelCalls": 3,
+    "promptTokens": 254,
+    "completionTokens": 315,
+    "totalTokens": 569,
+    "latencyMs": 6051,
+    "passed": "18/18"
+  },
+  "tokenReductionPct": 42,
+  "perRun": [
+    {
+      "before": {
+        "sourceReads": 6,
+        "cacheHits": 0,
+        "modelCalls": 6,
+        "promptTokens": 455,
+        "completionTokens": 529,
+        "totalTokens": 984,
+        "latencyMs": 11327,
+        "passed": 6,
+        "total": 6
+      },
+      "after": {
+        "sourceReads": 3,
+        "cacheHits": 3,
+        "modelCalls": 3,
+        "promptTokens": 254,
+        "completionTokens": 366,
+        "totalTokens": 620,
+        "latencyMs": 6051,
+        "passed": 6,
+        "total": 6
+      }
+    },
+    {
+      "before": {
+        "sourceReads": 6,
+        "cacheHits": 0,
+        "modelCalls": 6,
+        "promptTokens": 455,
+        "completionTokens": 524,
+        "totalTokens": 979,
+        "latencyMs": 9945,
+        "passed": 6,
+        "total": 6
+      },
+      "after": {
+        "sourceReads": 3,
+        "cacheHits": 3,
+        "modelCalls": 3,
+        "promptTokens": 254,
+        "completionTokens": 315,
+        "totalTokens": 569,
+        "latencyMs": 4896,
+        "passed": 6,
+        "total": 6
+      }
+    },
+    {
+      "before": {
+        "sourceReads": 6,
+        "cacheHits": 0,
+        "modelCalls": 6,
+        "promptTokens": 455,
+        "completionTokens": 549,
+        "totalTokens": 1004,
+        "latencyMs": 14554,
+        "passed": 6,
+        "total": 6
+      },
+      "after": {
+        "sourceReads": 3,
+        "cacheHits": 3,
+        "modelCalls": 3,
+        "promptTokens": 254,
+        "completionTokens": 313,
+        "totalTokens": 567,
+        "latencyMs": 6472,
+        "passed": 6,
+        "total": 6
+      }
+    }
+  ]
 }
