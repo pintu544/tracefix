@@ -1,0 +1,89 @@
+# TraceFix demo script (voiced, 3 minutes or less)
+
+Status: script only, not recorded. Record after real Sentry dashboard
+screenshots exist. Check the challenge rules on AI voices before recording;
+if AI voices are banned or unclear, record Pintu's own voice.
+
+Target length: about 2:30 at normal speaking pace (roughly 330 words).
+Every number below comes from `bench-summary.json` (median of 3 paired runs,
+Fireworks `glm-5p3`, real provider usage). Do not improvise new numbers.
+
+## Shot list and narration
+
+### 0:00-0:20 Hook (bench summary graphic: `screenshots/tracefix-bench.png`)
+
+On screen: title graphic, then the numbers table.
+
+Narration: "My claim-checking agent was reading the same source four times
+and calling the model six times for six claims. Sentry traces showed me the
+pattern. After the fix, tokens dropped 42 percent and every verdict stayed
+correct. Here is how."
+
+### 0:20-0:50 The setup (repo README, then `src/agent.js` TASKS)
+
+On screen: README one-liner, scroll to the six claims and three sources.
+Highlight the four claims pointing at `src/pricing`.
+
+Narration: "The setup is small on purpose. Six claims, three sources, and
+four of the claims point at the same pricing source. Two claims are false on
+purpose, so the benchmark catches a fix that saves tokens by getting answers
+wrong. The claim-checking idea comes from my earlier project, ClaimCheck.
+The tracing and the fix are what I built for this challenge."
+
+### 0:50-1:25 The trace (real Sentry dashboard, before-fix run)
+
+On screen: Agents dashboard, open the before-fix trace, expand the waterfall.
+Zoom on the repeated `read_source src/pricing` spans and the `chat` spans
+after each one. No DSN, org slug, or email visible in frame.
+
+Narration: "Each run is one invoke_agent span with the tool calls and model
+calls under it. Look at the before-fix trace: read the pricing source, call
+the model, read the same pricing source, call the model. Four times. Nothing
+was broken, every verdict was right, which is why this waste survives code
+review. The trace is where it becomes obvious."
+
+### 1:25-1:55 The fix (`src/agent.js` makeTools, then `src/live-bench.js` grouping)
+
+On screen: cache code, then the group-by-source loop. Keep each snippet on
+screen long enough to read the function name and the cache check.
+
+Narration: "The fix is two small changes. A per-run cache in the tool layer,
+so repeat claims about a source hit memory instead of re-reading it. And
+claims grouped by source, so each source text goes to the model once with
+all of its claims in one prompt. Grouping is what cuts the tokens. The
+cache removes repeat reads, which would matter with real file or network
+reads."
+
+### 1:55-2:25 After-fix run and numbers (Sentry after-fix trace, then bench table)
+
+On screen: after-fix trace waterfall, then `screenshots/tracefix-bench.png`
+or the README table. Then `screenshots/tracefix-runs.png` briefly.
+
+Narration: "After the fix: three source reads with three cache hits, three
+model calls instead of six. Median total tokens across three paired runs on
+a live model went from 984 to 569. Prompt tokens fell from 455 to 254, and
+that part is deterministic. Verdicts stayed 18 out of 18 on both sides.
+Latency also dropped, from 11.3 to 6.1 seconds of summed model time, though
+three runs is too few to promise that number."
+
+### 2:25-2:45 Caveats and close (repo page)
+
+On screen: GitHub repo, README reproduce commands.
+
+Narration: "Honest limits: six synthetic claims, one model, three runs. This
+proves the mechanism on this workload, not a 42 percent saving everywhere.
+Code, benchmark data, and tests are in the repo. Link is in the post."
+
+End card: repo URL https://github.com/pintu544/tracefix and #sentrychallenge.
+
+## Recording checklist
+
+- [ ] Real Sentry dashboard open on before-fix and after-fix runs (not the
+      schematic graphic; `screenshots/tracefix-spans.png` is a labelled
+      schematic and must not be shown as a dashboard screenshot)
+- [ ] Browser zoom set so span names are readable at 1080p
+- [ ] No DSN, org slug, account email, or API key visible in any frame
+- [ ] Terminal commands pre-run; no live typing of secrets
+- [ ] Voice rule for the challenge checked before choosing narration voice
+- [ ] Final cut 3:00 or under, numbers re-checked against bench-summary.json
+- [ ] Upload, then test the video link logged out before putting it in the post
