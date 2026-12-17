@@ -3,11 +3,15 @@ DRAFT ONLY. Do not publish from this file as-is.
 Prepared 17 Dec 2026 from DEV-POST-OUTLINE-2026-12-16.md and bench-summary.json.
 Publish target: 27 Dec 2026 evening IST. Hard deadline: 28 Dec 2026 13:29 IST.
 Before publishing:
-  1. Re-pull the official DEV submission template and map these sections onto it 1:1.
+  1. Sections mapped 17 Dec to the official template (What I Built / Demo / Code /
+     How I Traced My Agent with Sentry / What the Traces Showed / Traces and
+     Screenshots / Bonus); re-check against the live template before publishing.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
   3. Check screenshots show no DSN, org slug, or account email.
-  4. Confirm the final traced run carries token-usage attributes on chat spans
-     (see REVIEW-2026-12-17.md); if it does not, keep the wording in "How I traced".
+  4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 4/4).
+     Re-run the traced live bench so screenshots show them; update numbers if
+     the new run differs. Fireworks account was suspended 16 Dec - confirm it
+     can run, or decide a model/provider change and re-bench honestly.
   5. Test every link logged out after publishing.
 Tag on DEV: #sentrychallenge
 -->
@@ -15,7 +19,7 @@ Tag on DEV: #sentrychallenge
 ---
 title: "Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 42%"
 published: false
-tags: sentrychallenge
+tags: devchallenge, sentrychallenge
 ---
 
 # Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 42%
@@ -24,7 +28,7 @@ My claim-checking agent had a quiet waste problem. Six claims went in, three sou
 
 This post is the trace, the fix, and the before/after numbers, including the parts that are weaker than they look.
 
-## What I built
+## What I Built
 
 TraceFix is a small harness around the claim-checking idea from ClaimCheck, an earlier project of mine. ClaimCheck is prior work and I am crediting it as such. What I built for this challenge is the Sentry instrumentation, the paired before/after benchmark, and the fix the traces pointed at.
 
@@ -36,13 +40,28 @@ The setup is deliberately small and synthetic so the waste is easy to count:
 
 Two claims are false on purpose. "Pro plan costs $50/mo" and "Free tier allows 10 projects" should both come back unsupported, which gives the benchmark a way to catch a fix that saves tokens by getting answers wrong.
 
-Code: https://github.com/pintu544/tracefix
 
 ## Demo
 
-TODO: embed the voiced demo video here (3 minutes or less). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
+TODO: embed the final demo video here (3 minutes or less; narration recorded at 2:08, generated voice — disclose that in the post). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
 
-## How I traced it
+## Code
+
+https://github.com/pintu544/tracefix
+
+```bash
+npm install
+npm test
+npm run bench
+```
+
+`npm test` runs four tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, and a mock-transport test asserting the traced run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes. The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
+
+```bash
+FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
+```
+
+## How I Traced My Agent with Sentry
 
 I used `@sentry/node` with manual spans, because the agent loop is my own code and I wanted the span names to match the steps I was debugging. The DSN comes from an environment variable. It is not in the repo.
 
@@ -58,59 +77,57 @@ if (process.env.SENTRY_DSN) {
 }
 ```
 
-Each run gets one parent span, and the tool calls and model calls sit under it:
+Each run gets one parent span, and the tool calls and model calls sit under it. The spans follow Sentry's `gen_ai` conventions, because the Agents dashboards key on those ops and attributes:
 
 ```js
-async function span(op, name, fn) {
-  return traced ? Sentry.startSpan({ op, name }, fn) : fn();
-}
-
-await span("invoke_agent", "claimcheck before-fix (live)", async () => {
-  for (const t of TASKS) {
-    const text = await span("execute_tool", `read_source ${t.source}`, () =>
-      readSource(t.source),
-    );
-    const r = await span("chat", `chat ${MODEL}`, () =>
-      modelVerdicts(text, [t.claim]),
-    );
-    // ...
-  }
-});
+await Sentry.startSpan(
+  {
+    op: "gen_ai.invoke_agent",
+    name: "invoke_agent claimcheck before-fix (live)",
+    attributes: {
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.agent.name": "claimcheck-before-fix",
+      "gen_ai.conversation.id": conversationId,
+      "gen_ai.request.model": MODEL,
+    },
+  },
+  async (span) => {
+    // per claim: a gen_ai.execute_tool span for read_source, then a
+    // gen_ai.chat span for the model call, with usage copied from the
+    // provider response onto the chat span:
+    chatSpan.setAttributes({
+      "gen_ai.usage.input_tokens": r.promptTokens,
+      "gen_ai.usage.output_tokens": r.completionTokens,
+      "gen_ai.usage.total_tokens": r.promptTokens + r.completionTokens,
+    });
+  },
+);
 ```
 
 So a trace reads like this:
 
 ```text
-invoke_agent claimcheck before-fix (live)
-  execute_tool read_source src/pricing
-  chat accounts/fireworks/models/glm-5p3
-  execute_tool read_source src/pricing
-  chat accounts/fireworks/models/glm-5p3
+gen_ai.invoke_agent  invoke_agent claimcheck before-fix (live)
+  gen_ai.execute_tool  execute_tool read_source   (src/pricing)
+  gen_ai.chat          chat accounts/fireworks/models/glm-5p3
+  gen_ai.execute_tool  execute_tool read_source   (src/pricing again)
+  gen_ai.chat          chat accounts/fireworks/models/glm-5p3
   ... (same pair again for every claim)
 ```
 
-Naming the two versions `before-fix` and `after-fix` in the span name made the comparison in Sentry trivial. I did not have to remember which run was which, and neither will anyone reading the screenshots.
+Naming the two versions `before-fix` and `after-fix` in the agent name made the comparison in Sentry trivial. I did not have to remember which run was which, and neither will anyone reading the screenshots. Each run also gets its own `gen_ai.conversation.id`, printed by the bench, so the exact run is findable in the Conversations view.
 
-One honest note on token usage: the token counts in this post come from the model provider's usage field in the API response, recorded by the benchmark harness. The traces are what showed me the repeated work and where the time went. I am not claiming the dashboard computed the token savings for me.
+One honest note on token usage: the token counts in this post come from the model provider's usage field in the API response. The harness copies them onto the `gen_ai.chat` spans as `gen_ai.usage.*` attributes and totals them on the agent span, so Sentry shows the same numbers the benchmark recorded. I am not claiming the dashboard computed the token savings for me; it showed me the repeated work and where the tokens went.
 
-TODO before publishing: the current code attaches no token-usage attributes to the `chat` spans. Either add `gen_ai.usage.*` attributes copied from the provider response and re-run the traced bench before screenshots, or keep the paragraph above exactly as written. Also verify in the real dashboard whether these manual spans appear in the Agents and Conversations views; if they do not, fix the span ops/attributes first and re-run.
+TODO before publishing: the `bench-summary.json` numbers below are from the 16 Dec traced run, which predates the `gen_ai.*` span attributes. Re-run the traced live bench with the current code before screenshots, then either update the table/graphics to the new run or state plainly that the screenshots are a fresh run of the same setup. Verify in the real dashboard that the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
 
-## What the traces showed
+## What the Traces Showed
 
 The before-fix trace had the same pair of spans four times over: `read_source src/pricing`, then a `chat` call carrying that same pricing text in the prompt. The source text is one line. The agent read it, sent it to the model, threw it away, and did the whole thing again for the next claim about the same source.
 
 Nothing was broken. Every verdict was right. That is exactly why this kind of waste survives code review: the output looks fine, and the cost only shows up when you look at the shape of the run.
 
-TODO: insert real Sentry dashboard screenshots here.
-- Agents dashboard, before-fix run
-- Worst trace waterfall with the repeated `read_source src/pricing` spans visible
-- The indicted span opened up
-- Conversations view, if it shows something the waterfall does not
-Check each image for DSN, org slug, and account email before uploading.
-
-The repo also has three summary graphics under `screenshots/`. They are labelled summaries of the benchmark data. They are not dashboard screenshots and I will not present them as such.
-
-## The fix
+### How I fixed it
 
 Two changes, both small.
 
@@ -148,13 +165,9 @@ for (const t of TASKS) {
 for (const [source, tasks] of bySource) {
   let text;
   for (const _ of tasks) {
-    text = await span("execute_tool", `read_source ${source}`, () =>
-      readSource(source),
-    );
+    text = await ctx.readTool(readSource, stats, source);
   }
-  const r = await span("chat", `chat ${MODEL}`, () =>
-    modelVerdicts(text, tasks.map((t) => t.claim)),
-  );
+  const r = await ctx.chat(text, tasks.map((t) => t.claim));
   // ...
 }
 ```
@@ -163,7 +176,7 @@ Credit where it is due: the token saving comes from grouping, because the source
 
 The cache is per run, in memory, with no expiry. That is fine here because a run is short and the sources do not change mid-run. A long-lived agent reading sources that change would need a freshness rule, and that is a different design problem than the one the trace showed.
 
-## Before and after
+### Before and after
 
 I ran the pair three times against a live model, `accounts/fireworks/models/glm-5p3` on Fireworks, at temperature 0. Token counts are the provider's reported usage. The table shows the median of the three runs for each metric. Full per-run data is in `bench-summary.json` in the repo.
 
@@ -181,7 +194,7 @@ Per run, total tokens went 984 to 620, 979 to 569, and 1004 to 567, a reduction 
 
 The prompt token drop is the part I trust most. Prompt tokens were identical in all three runs on each side (455 before, 254 after) because the prompts are deterministic. The source text simply stops being sent four times. Completion tokens moved around more, which is normal model variance, and they are part of why the headline number is 42% and not a rounder claim.
 
-## Caveats
+### Caveats
 
 The claim set is tiny and synthetic. Six claims, three one-line sources, one model, three runs. This shows the mechanism and its size on this workload. It does not prove a 42% saving on a real agent with long documents, and I would not quote it that way.
 
@@ -191,21 +204,22 @@ Latency is summed model time from the harness, not end-to-end wall clock, and th
 
 An earlier version of this benchmark used a deterministic stand-in checker with estimated tokens (781 to 388). Those estimates are superseded by the live numbers above and I have left them out of the results on purpose.
 
-## Reproduce it
+## Traces and Screenshots
 
-```bash
-npm install
-npm test
-npm run bench
-```
+TODO: insert real Sentry dashboard screenshots here (capture guide: `SCREENSHOTS.md` in the repo).
+- Dashboards -> AI Agents overview with the before-fix and after-fix runs
+- Worst trace waterfall (AI Spans view) with the repeated `execute_tool read_source` and `chat` spans visible
+- The indicted `gen_ai.chat` span opened up, showing `gen_ai.usage.*` token attributes
+- Conversations view for the run's conversation id, if it shows something the waterfall does not
+Check each image for DSN, org slug, and account email before uploading.
 
-`npm test` runs three tests covering the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), and the token direction in the deterministic harness. The tests cover that harness only. The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs that harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
+The repo also has three summary graphics under `screenshots/`. They are labelled summaries of the benchmark data. They are not dashboard screenshots and I will not present them as such.
 
-```bash
-FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
-```
+## Bonus
 
-## Credits and disclosure
+The wasted tokens are the bonus finding: the same one-line pricing source was sent to the model four times, once per claim about it. Grouping claims by source is what removed that waste; the traces made the repetition visible before I touched the code. TODO: add the Conversations-view finding here after the final traced run, or remove this paragraph's TODO and keep the wasted-tokens finding only.
+
+### Credits and disclosure
 
 ClaimCheck, the claim-checking project this harness is based on, is my earlier work. The Sentry instrumentation, benchmark, and fix in TraceFix were built for this challenge. I used AI assistance while building and drafting, and I checked the numbers in this post against `bench-summary.json` and the test output before publishing. All claim and source inputs in the benchmark are synthetic. No user data was sent to Sentry or to the model provider.
 

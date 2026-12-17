@@ -4,9 +4,13 @@
 // indicted. After-fix: per-run source cache + claims grouped by source, so
 // each source is read once and sent to the model once.
 // Token numbers are real provider usage (Fireworks), not estimates.
+// Spans follow Sentry's gen_ai conventions (gen_ai.invoke_agent /
+// gen_ai.chat / gen_ai.execute_tool) with gen_ai.usage.* token attributes
+// copied from the provider response, so runs land in the Agents dashboards
+// and Conversations view. Inputs are synthetic claim/source text only.
 import * as Sentry from "@sentry/node";
 import { writeFileSync } from "node:fs";
-import { SOURCES, TASKS, makeTools } from "./agent.js";
+import { TASKS, makeTools } from "./agent.js";
 
 const MODEL = process.env.TRACEFIX_MODEL || "accounts/fireworks/models/glm-5p3";
 const API = "https://api.fireworks.ai/inference/v1/chat/completions";
@@ -43,28 +47,128 @@ async function modelVerdicts(sourceText, claims) {
   if (verdicts.length !== claims.length) throw new Error(`verdict count ${verdicts.length} != claims ${claims.length}`);
   return {
     verdicts,
+    prompt,
+    responseText: text,
+    responseModel: data.model ?? MODEL,
+    finishReason: data.choices?.[0]?.finish_reason ?? null,
     promptTokens: data.usage?.prompt_tokens ?? 0,
     completionTokens: data.usage?.completion_tokens ?? 0,
     latencyMs: Date.now() - t0,
   };
 }
 
-async function span(op, name, fn) {
-  return traced ? Sentry.startSpan({ op, name }, fn) : fn();
+// One traced run: gen_ai.invoke_agent parent, gen_ai.execute_tool and
+// gen_ai.chat children, one conversation id for the whole run.
+async function runVariant(variant, cache, body) {
+  const conversationId = `tracefix-${variant}-live-${globalThis.crypto.randomUUID()}`;
+  const totals = { promptTokens: 0, completionTokens: 0 };
+  const ctx = {
+    conversationId,
+    async readTool(readSource, stats, source) {
+      if (!traced) return readSource(source);
+      const hitsBefore = stats.cacheHits;
+      return Sentry.startSpan(
+        {
+          op: "gen_ai.execute_tool",
+          name: "execute_tool read_source",
+          attributes: {
+            "gen_ai.operation.name": "execute_tool",
+            "gen_ai.agent.name": `claimcheck-${variant}`,
+            "gen_ai.conversation.id": conversationId,
+            "gen_ai.tool.name": "read_source",
+            "gen_ai.tool.call.arguments": JSON.stringify({ source }),
+          },
+        },
+        async (span) => {
+          const text = await readSource(source);
+          span.setAttributes({
+            "gen_ai.tool.call.result": JSON.stringify({ source, text }),
+            "tracefix.cache_hit": stats.cacheHits > hitsBefore,
+          });
+          return text;
+        },
+      );
+    },
+    async chat(sourceText, claims) {
+      if (!traced) return modelVerdicts(sourceText, claims);
+      return Sentry.startSpan(
+        {
+          op: "gen_ai.chat",
+          name: `chat ${MODEL}`,
+          attributes: {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.provider.name": "fireworks",
+            "gen_ai.agent.name": `claimcheck-${variant}`,
+            "gen_ai.conversation.id": conversationId,
+            "gen_ai.request.model": MODEL,
+            "gen_ai.request.temperature": 0,
+          },
+        },
+        async (span) => {
+          const r = await modelVerdicts(sourceText, claims);
+          totals.promptTokens += r.promptTokens;
+          totals.completionTokens += r.completionTokens;
+          span.setAttributes({
+            "gen_ai.response.model": r.responseModel,
+            "gen_ai.usage.input_tokens": r.promptTokens,
+            "gen_ai.usage.output_tokens": r.completionTokens,
+            "gen_ai.usage.total_tokens": r.promptTokens + r.completionTokens,
+            "gen_ai.input.messages": JSON.stringify([{ role: "user", content: r.prompt }]),
+            "gen_ai.output.messages": JSON.stringify([{ role: "assistant", content: r.responseText }]),
+            ...(r.finishReason
+              ? { "gen_ai.response.finish_reasons": JSON.stringify([r.finishReason]) }
+              : {}),
+          });
+          return r;
+        },
+      );
+    },
+  };
+  if (!traced) return { ...(await body(ctx)), conversationId };
+  Sentry.setConversationId?.(conversationId);
+  try {
+    const result = await Sentry.startSpan(
+      {
+        op: "gen_ai.invoke_agent",
+        name: `invoke_agent claimcheck ${variant} (live)`,
+        attributes: {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": `claimcheck-${variant}`,
+          "gen_ai.conversation.id": conversationId,
+          "gen_ai.provider.name": "fireworks",
+          "gen_ai.request.model": MODEL,
+          "tracefix.variant": variant,
+          "tracefix.cache_enabled": cache,
+        },
+      },
+      async (span) => {
+        const result = await body(ctx);
+        span.setAttributes({
+          "gen_ai.usage.input_tokens": totals.promptTokens,
+          "gen_ai.usage.output_tokens": totals.completionTokens,
+          "gen_ai.usage.total_tokens": totals.promptTokens + totals.completionTokens,
+        });
+        return result;
+      },
+    );
+    return { ...result, conversationId };
+  } finally {
+    Sentry.setConversationId?.(null);
+  }
 }
 
 async function runBefore() {
   const { readSource, stats } = makeTools({ cache: false });
   let promptTokens = 0, completionTokens = 0, latencyMs = 0, modelCalls = 0, passed = 0;
-  await span("invoke_agent", "claimcheck before-fix (live)", async () => {
+  return runVariant("before-fix", false, async (ctx) => {
     for (const t of TASKS) {
-      const text = await span("execute_tool", `read_source ${t.source}`, () => readSource(t.source));
-      const r = await span("chat", `chat ${MODEL}`, () => modelVerdicts(text, [t.claim]));
+      const text = await ctx.readTool(readSource, stats, t.source);
+      const r = await ctx.chat(text, [t.claim]);
       modelCalls++; promptTokens += r.promptTokens; completionTokens += r.completionTokens; latencyMs += r.latencyMs;
       if (r.verdicts[0] === t.expect) passed++;
     }
+    return { sourceReads: stats.sourceReads, cacheHits: stats.cacheHits, modelCalls, promptTokens, completionTokens, totalTokens: promptTokens + completionTokens, latencyMs, passed, total: TASKS.length };
   });
-  return { sourceReads: stats.sourceReads, cacheHits: stats.cacheHits, modelCalls, promptTokens, completionTokens, totalTokens: promptTokens + completionTokens, latencyMs, passed, total: TASKS.length };
 }
 
 async function runAfter() {
@@ -75,17 +179,17 @@ async function runAfter() {
     bySource.get(t.source).push(t);
   }
   let promptTokens = 0, completionTokens = 0, latencyMs = 0, modelCalls = 0, passed = 0;
-  await span("invoke_agent", "claimcheck after-fix (live)", async () => {
+  return runVariant("after-fix", true, async (ctx) => {
     for (const [source, tasks] of bySource) {
       // First read populates cache; repeat claims hit it instead of re-reading.
       let text;
-      for (const _ of tasks) text = await span("execute_tool", `read_source ${source}`, () => readSource(source));
-      const r = await span("chat", `chat ${MODEL}`, () => modelVerdicts(text, tasks.map((t) => t.claim)));
+      for (const _ of tasks) text = await ctx.readTool(readSource, stats, source);
+      const r = await ctx.chat(text, tasks.map((t) => t.claim));
       modelCalls++; promptTokens += r.promptTokens; completionTokens += r.completionTokens; latencyMs += r.latencyMs;
       tasks.forEach((t, i) => { if (r.verdicts[i] === t.expect) passed++; });
     }
+    return { sourceReads: stats.sourceReads, cacheHits: stats.cacheHits, modelCalls, promptTokens, completionTokens, totalTokens: promptTokens + completionTokens, latencyMs, passed, total: TASKS.length };
   });
-  return { sourceReads: stats.sourceReads, cacheHits: stats.cacheHits, modelCalls, promptTokens, completionTokens, totalTokens: promptTokens + completionTokens, latencyMs, passed, total: TASKS.length };
 }
 
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
@@ -96,6 +200,7 @@ for (let i = 0; i < RUNS; i++) {
   const after = await runAfter();
   runs.push({ before, after });
   console.log(`run ${i + 1}: before ${before.totalTokens} tok ${before.passed}/${before.total} | after ${after.totalTokens} tok ${after.passed}/${after.total}`);
+  if (traced) console.log(`  conversations: before=${before.conversationId} after=${after.conversationId}`);
 }
 if (traced) await Sentry.flush(5000);
 

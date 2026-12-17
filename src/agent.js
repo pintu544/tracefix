@@ -41,18 +41,58 @@ function verdict(claim, text) {
   return nums.every((n) => text.includes(n));
 }
 
-export async function runAgent({ cache = false, traced = false } = {}) {
+export async function runAgent({ cache = false, traced = false, conversationId } = {}) {
   const { readSource, stats } = makeTools({ cache });
   const results = [];
+  const variant = cache ? "after-fix" : "before-fix";
+  const convId = conversationId || `tracefix-${variant}-${globalThis.crypto.randomUUID()}`;
+  const readTraced = async (source) => {
+    const hitsBefore = stats.cacheHits;
+    return Sentry.startSpan(
+      {
+        op: "gen_ai.execute_tool",
+        name: "execute_tool read_source",
+        attributes: {
+          "gen_ai.operation.name": "execute_tool",
+          "gen_ai.agent.name": `claimcheck-${variant}`,
+          "gen_ai.conversation.id": convId,
+          "gen_ai.tool.name": "read_source",
+          "gen_ai.tool.call.arguments": JSON.stringify({ source }),
+        },
+      },
+      async (span) => {
+        const text = await readSource(source);
+        span.setAttributes({
+          "gen_ai.tool.call.result": JSON.stringify({ source, text }),
+          "tracefix.cache_hit": stats.cacheHits > hitsBefore,
+        });
+        return text;
+      },
+    );
+  };
   const run = async () => {
     for (const t of TASKS) {
-      const text = traced
-        ? await Sentry.startSpan({ op: "execute_tool", name: `read_source ${t.source}` }, () => readSource(t.source))
-        : await readSource(t.source);
+      const text = traced ? await readTraced(t.source) : await readSource(t.source);
       results.push({ claim: t.claim, ok: verdict(t.claim, text) === t.expect });
     }
   };
-  if (traced) await Sentry.startSpan({ op: "invoke_agent", name: cache ? "claimcheck after-fix" : "claimcheck before-fix" }, run);
-  else await run();
-  return { cache, ...stats, passed: results.filter((r) => r.ok).length, total: results.length, results };
+  if (traced) {
+    Sentry.setConversationId?.(convId);
+    await Sentry.startSpan(
+      {
+        op: "gen_ai.invoke_agent",
+        name: `invoke_agent claimcheck ${variant}`,
+        attributes: {
+          "gen_ai.operation.name": "invoke_agent",
+          "gen_ai.agent.name": `claimcheck-${variant}`,
+          "gen_ai.conversation.id": convId,
+          "tracefix.variant": variant,
+          "tracefix.cache_enabled": cache,
+        },
+      },
+      run,
+    );
+    Sentry.setConversationId?.(null);
+  } else await run();
+  return { cache, conversationId: convId, ...stats, passed: results.filter((r) => r.ok).length, total: results.length, results };
 }

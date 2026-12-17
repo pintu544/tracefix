@@ -1,0 +1,62 @@
+# TraceFix — real Sentry screenshots: capture guide
+
+Status 17 Dec 2026: NOT captured. No Sentry connector exists, Doppler
+(`muse`/`dev`) holds only the `SENTRY_DSN` name — no `SENTRY_AUTH_TOKEN`,
+org slug, or project slug — and a DSN can only ingest, never read the
+dashboard. Capture needs Pintu's signed-in Sentry browser session (or an
+auth token + org/project slug added to Doppler by Pintu; never paste either
+in chat).
+
+## Why a fresh traced run is required first
+
+The 16 Dec bench traces used bare span ops (`invoke_agent`, `execute_tool`,
+`chat`) with no token-usage attributes. The challenge requires sending
+model calls, tool calls, **and token usage**, and the Agents dashboards key
+on `gen_ai.*` ops/attributes. Code was fixed 17 Dec:
+
+- `gen_ai.invoke_agent` parent (`invoke_agent claimcheck before-fix (live)` /
+  `after-fix`), `gen_ai.agent.name`, `gen_ai.conversation.id` per run
+- `gen_ai.execute_tool` children (`execute_tool read_source`,
+  `gen_ai.tool.name`, arguments/result, `tracefix.cache_hit`)
+- `gen_ai.chat` children (`chat <model>`, provider/model attributes,
+  `gen_ai.usage.input_tokens` / `output_tokens` / `total_tokens` copied from
+  the Fireworks usage response, input/output messages)
+- Agent span carries total `gen_ai.usage.*`; bench prints both conversation
+  ids per run for exact lookup
+- Verified locally: `npm test` 4/4, including a mock-transport test that
+  asserts the emitted envelope's gen_ai ops/attributes. Dashboard visibility
+  is still unverified until someone looks.
+
+Blocker for the re-run: the Fireworks account was suspended (412) on
+16 Dec evening. Confirm billing is cleared before re-running, or decide a
+model/provider change and re-bench + update every number honestly. Do not
+screenshot the old bare-op traces as if they were the final instrumentation.
+
+## Capture sequence (after the fresh traced run)
+
+1. Run `FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write`
+   (keys from Doppler/env, never typed into a shared screen). Save the
+   printed conversation ids and the new `bench-summary.json`; update the
+   DEV draft table + graphics if numbers moved.
+2. In Sentry: **Dashboards → AI Agents** (Overview / Models / Tools).
+   Screenshot the overview showing `claimcheck-before-fix` and
+   `claimcheck-after-fix` → `screenshots/sentry-agents-overview.png`.
+3. Open the before-fix run's trace, **AI Spans** view. Screenshot the
+   waterfall with repeated `execute_tool read_source` + `chat` pairs →
+   `screenshots/sentry-before-waterfall.png`.
+4. Open one `gen_ai.chat` span; screenshot its attributes with
+   `gen_ai.usage.*` visible → `screenshots/sentry-chat-span-usage.png`.
+5. Open the after-fix trace waterfall (3 chat spans, cache hits on tool
+   spans) → `screenshots/sentry-after-waterfall.png`.
+6. **Conversations** view: open the before-fix conversation id printed by
+   the bench; screenshot if it shows the message/tool replay →
+   `screenshots/sentry-conversation.png`. Note the finding for the Bonus
+   section either way.
+
+## Redaction check on every image before commit/upload
+
+- No DSN, org slug, project slug, account email, or API key visible
+  (check URL bar, sidebar, and span attributes).
+- Browser zoom so span names/attributes are readable at 1080p.
+- The three existing `screenshots/tracefix-*.png` graphics are labelled
+  summaries/schematic — keep them, never present them as dashboard shots.

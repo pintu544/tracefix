@@ -1,8 +1,16 @@
 # TraceFix demo script (voiced, 3 minutes or less)
 
-Status: script only, not recorded. Record after real Sentry dashboard
-screenshots exist. Check the challenge rules on AI voices before recording;
-if AI voices are banned or unclear, record Pintu's own voice.
+Status 17 Dec 2026: narration recorded, final video NOT recorded.
+Challenge rules checked 17 Dec on the official DEV challenge page: "Can I
+use AI? Use of AI is allowed as long as all other rules are followed." No
+AI-voice ban found; a demo is "a video or a working link". Narration is a
+generated voice (ElevenLabs, `demo/narration.mp3`, 2:08, text in
+`demo/narration.txt`) and must be disclosed as such in the post. A labelled
+draft slideshow (`demo/tracefix-demo-draft.mp4`, gitignored, built by
+`demo/build_draft.py`) exists for timing QA only - final cut must replace
+the schematic slides with real Sentry dashboard capture (SCREENSHOTS.md)
+and drop the DRAFT footer. If Pintu prefers his own voice, re-record from
+demo/narration.txt; timing already fits.
 
 Target length: about 2:30 at normal speaking pace (roughly 330 words).
 Every number below comes from `bench-summary.json` (median of 3 paired runs,
@@ -84,6 +92,6 @@ End card: repo URL https://github.com/pintu544/tracefix and #sentrychallenge.
 - [ ] Browser zoom set so span names are readable at 1080p
 - [ ] No DSN, org slug, account email, or API key visible in any frame
 - [ ] Terminal commands pre-run; no live typing of secrets
-- [ ] Voice rule for the challenge checked before choosing narration voice
+- [x] Voice rule checked 17 Dec: AI allowed, no AI-voice ban found; disclose generated voice in post
 - [ ] Final cut 3:00 or under, numbers re-checked against bench-summary.json
 - [ ] Upload, then test the video link logged out before putting it in the post

@@ -3,7 +3,7 @@
 **One line:** I traced my claim-checking agent with Sentry, found it re-reading the same source for every claim, cached it, and proved the before/after.
 
 - Prior work credited: ClaimCheck (Cognizant lane). TraceFix adds the Sentry instrumentation + benchmark in-window.
-- Traced runs verified in Sentry: spans `invoke_agent claimcheck before-fix/after-fix` → `execute_tool read_source …` → `chat …` (DSN via Doppler `SENTRY_DSN`, never committed).
+- Traced runs verified in Sentry (16 Dec, bare span ops). 17 Dec: spans upgraded to Sentry `gen_ai` conventions — `gen_ai.invoke_agent` → `gen_ai.execute_tool` / `gen_ai.chat` with `gen_ai.usage.*` token attributes and per-run `gen_ai.conversation.id` — verified by a mock-transport test (`npm test` 4/4); fresh traced run + dashboard screenshots still pending (see `SCREENSHOTS.md`). DSN via Doppler `SENTRY_DSN`, never committed.
 
 ## Live-model bench (16 Dec 2026, real numbers)
 
@@ -33,7 +33,7 @@ FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write   # live + traced 
 ```
 
 ## Remaining (22–27 Dec)
-1. Screenshots: Agents dashboard before/after, worst trace waterfall, indicted span, Conversations view (check no DSN/org slug visible).
-2. Voiced demo ≤3 min.
-3. DEV post with official template + #sentrychallenge, publish 27 Dec evening IST; hard deadline 28 Dec 13:29 IST.
+1. Fresh traced live run with gen_ai spans (Fireworks billing was suspended 16 Dec — confirm cleared, or re-bench on a decided alternative), then real Sentry screenshots per `SCREENSHOTS.md` (Agents overview, before/after waterfalls, chat-span usage, Conversations; check no DSN/org slug visible).
+2. Final demo ≤3 min: narration recorded (`demo/narration.mp3`, 2:08, generated voice — AI allowed per challenge FAQ, disclose it); swap draft slides for dashboard capture.
+3. DEV post mapped to official template (`DEV-POST-DRAFT.md`) + #sentrychallenge, publish 27 Dec evening IST; hard deadline 28 Dec 13:29 IST (27 Dec 23:59 PST).
 4. Public repo: https://github.com/pintu544/tracefix
