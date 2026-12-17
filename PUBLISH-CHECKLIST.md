@@ -32,15 +32,15 @@ Nothing in this repo is published/filed yet.
 - [x] DRAFT slideshow rebuilt from fixed graphics, DRAFT footer burned in,
       gitignored — timing QA only, NOT submittable.
 
-## Blocked — needs Pintu (in order)
+## Blocked — needs the maintainer (in order)
 1. ~~Fireworks 412 / fresh traced run~~ DONE 17 Dec via Nexus router
    `auto` within existing access (no billing cleared, no spend):
    848 -> 477 (-44%), served model recorded, conversation ids in
    `bench-summary.json`. Graphics + narration regenerated to the 17 Dec
    numbers 17 Dec; DRAFT slideshow rebuilt (gitignored, timing QA only).
-2. **Real Sentry screenshots** per `SCREENSHOTS.md` — needs Pintu's signed-in
+2. **Real Sentry screenshots** per `SCREENSHOTS.md` — needs the maintainer's signed-in
    Sentry session (or auth token + org/project slug added to Doppler by
-   Pintu; never paste in chat). Agents overview, before/after waterfalls,
+   The maintainer; never paste in chat). Agents overview, before/after waterfalls,
    chat-span usage, Conversations. Check no DSN/org slug/email in frame.
 3. **Final demo cut** <=3:00: swap schematic slides for dashboard capture,
    drop DRAFT footer, upload, test link logged out, embed in draft.

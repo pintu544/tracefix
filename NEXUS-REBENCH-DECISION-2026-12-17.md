@@ -7,7 +7,7 @@ Tests re-verified 17 Dec: `npm test` 4/4. Repo clean at `121cc28`.
 ## Recommendation (one line)
 
 **Re-bench via Nexus router `auto` before 23 Dec — do not clear Fireworks
-platform billing for TraceFix.** Run it on Pintu's go, ideally 18 Dec, hard
+platform billing for TraceFix.** Run it on the maintainer's go, ideally 18 Dec, hard
 stop 22 Dec evening IST (Nexus Pro access ends 23 Dec 05:29 IST; do not rely
 on that morning). Keep the 16 Dec glm-5p3 bench as a labelled historical
 artifact; publish only the new run's numbers, model naming, screenshots,
@@ -18,7 +18,7 @@ Why, in order of weight:
 1. **Clearing billing probably does not unblock glm-5p3.** There are two
    separate blocks, and they are easy to conflate:
    - Fireworks *platform* account suspended, HTTP 412 (16 Dec), not proven
-     cleared. Clearing it is Pintu-only at fireworks.ai/account/billing,
+     cleared. Clearing it is owner-only at fireworks.ai/account/billing,
      amount unknown, real spend.
    - The current Doppler `FIREWORKS_API_KEY` is a *Nexus-plan* key: named
      `glm-5p3` returns 403 "not included in the Nexus plan" (verified 16 Dec),
@@ -26,7 +26,7 @@ Why, in order of weight:
      `deepseek-v4p1-flash-1214-ultrafast`.
    Paying the platform bill does not change what the Nexus-plan key may call.
    Option A additionally needs a platform key restored into Doppler and
-   verified — more Pintu steps, unknown cost, unknown clearance time, for a
+   verified — more the maintainer steps, unknown cost, unknown clearance time, for a
    bench that costs ~27 tiny calls either way.
 2. **A fresh traced run is mandatory regardless.** The 16 Dec traces used bare
    span ops with no token-usage attributes; the `gen_ai.*` instrumentation
@@ -53,7 +53,7 @@ Why, in order of weight:
 
 | | A. Clear billing, re-run glm-5p3 | B. Re-bench via Nexus `auto` (recommended) | C. Hybrid: keep 16 Dec numbers, fresh screenshots on `auto` |
 |---|---|---|---|
-| New spend | Yes, unknown amount + Pintu billing step | None within existing Nexus access | None |
+| New spend | Yes, unknown amount + the maintainer billing step | None within existing Nexus access | None |
 | Unblocks by itself? | No — also needs platform key back in Doppler; 412 clearance unproven | Yes, route verified 200 on 16 Dec on current key | Yes for screenshots only |
 | Deadline risk | Clearance time unknown; publish 27 Dec | Must run before 23 Dec 05:29 IST; 5+ days of buffer if run 18 Dec | Low |
 | Numbers/graphics/narration | Likely near-identical prompt tokens (same tokenizer); still re-verify every number | All change together: title %, hook, table, per-run spread, caveats, 3 graphics, narration re-record | Numbers stay, but screenshots show a different model + different token usage than the table |
@@ -187,14 +187,14 @@ table, per-run line, prompt-token paragraph, caveats, TODO header removal),
 `SCREENSHOTS.md` (blocker text), then real Sentry screenshots per
 SCREENSHOTS.md from the same run's conversation ids.
 
-## Exact run sequence (on Pintu's go; prep patch first)
+## Exact run sequence (on the maintainer's go; prep patch first)
 
 ```bash
 cd ~/workspace/tracefix
 npm test                                   # must stay green after prep patch
 cp bench-summary.json bench-summary-glm-2026-12-16.json   # historical, commit it
 
-# Keys injected from Doppler/env by the parent/Pintu — never typed into a
+# Keys injected from Doppler/env by the parent/the maintainer — never typed into a
 # shared screen, never pasted in chat. (No doppler CLI on this VM; env
 # injection is the existing route. FIREWORKS_API_KEY = current Nexus-plan
 # key, SENTRY_DSN as before.)
@@ -211,7 +211,7 @@ above, re-run `npm test`, commit + push, verify repo numbers match
 `bench-summary.json` before demo cut and 27 Dec publish.
 
 Timing: smoke+bench is minutes of calls; the long pole is screenshots
-(needs Pintu's signed-in Sentry session) and narration/graphics updates.
+(needs the maintainer's signed-in Sentry session) and narration/graphics updates.
 Running the bench 18 Dec leaves 19–22 Dec for those, with Nexus access
 still alive if a re-run is needed. Do not schedule the first attempt for
 22 Dec evening or 23 Dec morning — allowance exhaustion (QuerySwarm filing
@@ -241,7 +241,7 @@ risk is access ending, not volume.
    historical file and review log before publish; graphics checked
    manually (binary, cannot grep).
 7. Event rules re-checked for any model/provider or reproducibility
-   constraint before the run; Sentry trace retention on Pintu's plan
+   constraint before the run; Sentry trace retention on the maintainer's plan
    confirmed to cover 27 Dec publish + judging, screenshots taken
    immediately after the run while conversation ids are fresh.
 
@@ -263,10 +263,10 @@ risk is access ending, not volume.
   one data point and the platform account is suspended; do not assume the
   Nexus key survives to 23 Dec. Run TraceFix first on 18 Dec (36 calls
   incl. smoke) rather than after the 20–21 Dec QuerySwarm filing crunch.
-- **412/billing temptation:** if Pintu clears billing anyway for other
+- **412/billing temptation:** if the maintainer clears billing anyway for other
   reasons, that does not retroactively validate glm-5p3 numbers beside
   `auto` screenshots; pick one bench and publish that one whole.
-- **Screenshots still need Pintu's Sentry session** — unchanged by this
+- **Screenshots still need the maintainer's Sentry session** — unchanged by this
   decision; book it with the bench run so conversation ids are fresh.
 
 ## Seat review

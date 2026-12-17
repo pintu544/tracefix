@@ -9,7 +9,7 @@ generated voice (ElevenLabs Brian/eleven_v3, `demo/narration.mp3`, 2:21, text in
 draft slideshow (`demo/tracefix-demo-draft.mp4`, gitignored, built by
 `demo/build_draft.py`) exists for timing QA only - final cut must replace
 the schematic slides with real Sentry dashboard capture (SCREENSHOTS.md)
-and drop the DRAFT footer. If Pintu prefers his own voice, re-record from
+and drop the DRAFT footer. If the maintainer prefers his own voice, re-record from
 demo/narration.txt; timing already fits.
 
 Recorded narration is 2:21 (339 words, per-paragraph segments); section times below are the recorded segment boundaries.

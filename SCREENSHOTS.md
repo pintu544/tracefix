@@ -3,8 +3,8 @@
 Status 17 Dec 2026: NOT captured. No Sentry connector exists, Doppler
 (`muse`/`dev`) holds only the `SENTRY_DSN` name — no `SENTRY_AUTH_TOKEN`,
 org slug, or project slug — and a DSN can only ingest, never read the
-dashboard. Capture needs Pintu's signed-in Sentry browser session (or an
-auth token + org/project slug added to Doppler by Pintu; never paste either
+dashboard. Capture needs the maintainer's signed-in Sentry browser session (or an
+auth token + org/project slug added to Doppler by the maintainer; never paste either
 in chat).
 
 ## Why a fresh traced run is required first
