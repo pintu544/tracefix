@@ -12,13 +12,13 @@ the schematic slides with real Sentry dashboard capture (SCREENSHOTS.md)
 and drop the DRAFT footer. If Pintu prefers his own voice, re-record from
 demo/narration.txt; timing already fits.
 
-Target length: about 2:30 at normal speaking pace (roughly 330 words).
+Recorded narration is 2:08 (339 words); section times below are scaled to the recorded audio by paragraph word count, not estimates.
 Every number below comes from `bench-summary.json` (median of 3 paired runs,
 Fireworks `glm-5p3`, real provider usage). Do not improvise new numbers.
 
 ## Shot list and narration
 
-### 0:00-0:20 Hook (bench summary graphic: `screenshots/tracefix-bench.png`)
+### 0:00-0:15 Hook (bench summary graphic: `screenshots/tracefix-bench.png`)
 
 On screen: title graphic, then the numbers table.
 
@@ -27,7 +27,7 @@ and calling the model six times for six claims. Sentry traces showed me the
 pattern. After the fix, tokens dropped 42 percent and every verdict stayed
 correct. Here is how."
 
-### 0:20-0:50 The setup (repo README, then `src/agent.js` TASKS)
+### 0:15-0:39 The setup (repo README, then `src/agent.js` TASKS)
 
 On screen: README one-liner, scroll to the six claims and three sources.
 Highlight the four claims pointing at `src/pricing`.
@@ -38,7 +38,7 @@ purpose, so the benchmark catches a fix that saves tokens by getting answers
 wrong. The claim-checking idea comes from my earlier project, ClaimCheck.
 The tracing and the fix are what I built for this challenge."
 
-### 0:50-1:25 The trace (real Sentry dashboard, before-fix run)
+### 0:39-1:02 The trace (real Sentry dashboard, before-fix run)
 
 On screen: Agents dashboard, open the before-fix trace, expand the waterfall.
 Zoom on the repeated `read_source src/pricing` spans and the `chat` spans
@@ -50,7 +50,7 @@ the model, read the same pricing source, call the model. Four times. Nothing
 was broken, every verdict was right, which is why this waste survives code
 review. The trace is where it becomes obvious."
 
-### 1:25-1:55 The fix (`src/agent.js` makeTools, then `src/live-bench.js` grouping)
+### 1:02-1:25 The fix (`src/agent.js` makeTools, then `src/live-bench.js` grouping)
 
 On screen: cache code, then the group-by-source loop. Keep each snippet on
 screen long enough to read the function name and the cache check.
@@ -62,7 +62,7 @@ all of its claims in one prompt. Grouping is what cuts the tokens. The
 cache removes repeat reads, which would matter with real file or network
 reads."
 
-### 1:55-2:25 After-fix run and numbers (Sentry after-fix trace, then bench table)
+### 1:25-1:53 After-fix run and numbers (Sentry after-fix trace, then bench table)
 
 On screen: after-fix trace waterfall, then `screenshots/tracefix-bench.png`
 or the README table. Then `screenshots/tracefix-runs.png` briefly.
@@ -74,13 +74,18 @@ that part is deterministic. Verdicts stayed 18 out of 18 on both sides.
 Latency also dropped, from 11.3 to 6.1 seconds of summed model time, though
 three runs is too few to promise that number."
 
-### 2:25-2:45 Caveats and close (repo page)
+### 1:53-2:08 Caveats and close (repo page)
 
 On screen: GitHub repo, README reproduce commands.
 
 Narration: "Honest limits: six synthetic claims, one model, three runs. This
 proves the mechanism on this workload, not a 42 percent saving everywhere.
 Code, benchmark data, and tests are in the repo. Link is in the post."
+
+On-screen caption at 1:25 (narration unchanged): "6 read calls, 3 served from cache".
+Final cut may extend to about 2:25 with dashboard dwell time; video length
+need not equal narration length, cap is 3:00. Pre-open the before-fix trace
+in a second tab so the 0:39-1:02 slot is not spent navigating.
 
 End card: repo URL https://github.com/pintu544/tracefix and #sentrychallenge.
 

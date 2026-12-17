@@ -3,17 +3,22 @@ DRAFT ONLY. Do not publish from this file as-is.
 Prepared 17 Dec 2026 from DEV-POST-OUTLINE-2026-12-16.md and bench-summary.json.
 Publish target: 27 Dec 2026 evening IST. Hard deadline: 28 Dec 2026 13:29 IST.
 Before publishing:
-  1. Sections mapped 17 Dec to the official template (What I Built / Demo / Code /
-     How I Traced My Agent with Sentry / What the Traces Showed / Traces and
-     Screenshots / Bonus); re-check against the live template before publishing.
+  1. Sections re-verified 17 Dec against the live official template (submission
+     line + What I Built / Demo / Code / How I Traced My Agent with Sentry /
+     What the Traces Showed / Traces and Screenshots / Bonus; tags
+     devchallenge, sentrychallenge). Cover image is optional in the template;
+     screenshots/tracefix-bench.png (1600x900) is the ready candidate.
+     Template asks for no AI-disclosure wording; FAQ says AI use is allowed,
+     so the disclosure below is voluntary and stays.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
   3. Check screenshots show no DSN, org slug, or account email.
   4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 4/4).
-     Re-run the traced live bench so screenshots show them; update numbers if
+     Re-run the traced live bench so screenshots show them; update numbers, graphics and narration if
      the new run differs. Fireworks account was suspended 16 Dec - confirm it
      can run, or decide a model/provider change and re-bench honestly.
-  5. Test every link logged out after publishing.
-Tag on DEV: #sentrychallenge
+  5. Add a Conversations-view finding to Bonus only if the final run shows one.
+  6. Test every link logged out after publishing.
+Tags: devchallenge, sentrychallenge (front matter)
 -->
 
 ---
@@ -22,15 +27,15 @@ published: false
 tags: devchallenge, sentrychallenge
 ---
 
-# Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 42%
+*This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
 
-My claim-checking agent had a quiet waste problem. Six claims went in, three sources should have covered them, and the agent still made six source reads, four of them the same pricing source, and six model calls. I only saw the pattern clearly after I traced the runs in Sentry. After a small cache and grouping change, the same six claims took three source reads and three model calls, total tokens dropped from a median of 984 to 569, and every verdict stayed correct.
+My claim-checking agent had a quiet waste problem. Six claims went in, three sources should have covered them, and the agent still made six source reads, four of them the same pricing source, and six model calls. I set up a small synthetic workload where that kind of repeat work could hide, then used Sentry traces to see exactly where it landed and what it cost. After a small cache and grouping change, the same six claims took three source reads and three model calls, total tokens dropped from a median of 984 to 569, and every verdict stayed correct.
 
 This post is the trace, the fix, and the before/after numbers, including the parts that are weaker than they look.
 
 ## What I Built
 
-TraceFix is a small harness around the claim-checking idea from ClaimCheck, an earlier project of mine. ClaimCheck is prior work and I am crediting it as such. What I built for this challenge is the Sentry instrumentation, the paired before/after benchmark, and the fix the traces pointed at.
+TraceFix is a small harness around the claim-checking idea from ClaimCheck, an earlier project of mine. ClaimCheck is prior work and I am crediting it as such. What I built for this challenge is the Sentry instrumentation, the paired before/after benchmark, and the fix the traces pointed at. It is for anyone running a tool-calling agent who suspects repeat work is hiding in a correct-looking output. The harness is plain Node.js (no agent framework) with `@sentry/node` manual spans; the live benchmark calls `accounts/fireworks/models/glm-5p3` on Fireworks at temperature 0.
 
 The setup is deliberately small and synthetic so the waste is easy to count:
 
@@ -43,7 +48,9 @@ Two claims are false on purpose. "Pro plan costs $50/mo" and "Free tier allows 1
 
 ## Demo
 
-TODO: embed the final demo video here (3 minutes or less; narration recorded at 2:08, generated voice — disclose that in the post). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
+TODO: embed the final demo video here (3 minutes or less; narration recorded at 2:08). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
+
+The narration is a generated voice, disclosed here; the numbers it reads are the benchmark numbers below.
 
 ## Code
 
@@ -146,6 +153,7 @@ export function makeTools({ cache = false } = {}) {
     stats.sourceReads++;
     const text = SOURCES[id];
     if (!text) throw new Error(`unknown source ${id}`);
+    stats.tokens += Math.ceil(text.length / 4) + 120; // estimate, harness only
     if (cache) store.set(id, text);
     return text;
   }
@@ -172,7 +180,7 @@ for (const [source, tasks] of bySource) {
 }
 ```
 
-Credit where it is due: the token saving comes from grouping, because the source text goes to the model once per source instead of once per claim. The cache only removes repeat reads. In this harness a read is an in-memory lookup, so the cache saves no tokens and no measurable time here. It would matter with real file or network reads, and the trace would show that in the `execute_tool` spans. In these traces the expensive repeated span is the `chat` call carrying the same source text.
+Credit where it is due: the token saving comes from grouping, because the source text goes to the model once per source instead of once per claim. The cache only removes repeat reads. In this harness a read is an in-memory lookup, so the cache saves no tokens and no measurable time here. It would matter with real file or network reads, and the trace would show that in the `execute_tool` spans. In these traces the expensive repeated span is the `chat` call carrying the same source text. One implementation note: in the after-fix run the bench still calls the read tool once per claim, so the cache path is exercised and visible in the trace as `tracefix.cache_hit` spans; grouping alone would need only three reads and no cache.
 
 The cache is per run, in memory, with no expiry. That is fine here because a run is short and the sources do not change mid-run. A long-lived agent reading sources that change would need a freshness rule, and that is a different design problem than the one the trace showed.
 
@@ -217,10 +225,9 @@ The repo also has three summary graphics under `screenshots/`. They are labelled
 
 ## Bonus
 
-The wasted tokens are the bonus finding: the same one-line pricing source was sent to the model four times, once per claim about it. Grouping claims by source is what removed that waste; the traces made the repetition visible before I touched the code. TODO: add the Conversations-view finding here after the final traced run, or remove this paragraph's TODO and keep the wasted-tokens finding only.
+The wasted tokens are the bonus finding: the same one-line pricing source was sent to the model four times, once per claim about it. Grouping claims by source is what removed that waste; the traces showed which repeated span carried the cost: the `chat` call carrying the source text, not the read itself.
 
-### Credits and disclosure
+## Credits and disclosure
 
 ClaimCheck, the claim-checking project this harness is based on, is my earlier work. The Sentry instrumentation, benchmark, and fix in TraceFix were built for this challenge. I used AI assistance while building and drafting, and I checked the numbers in this post against `bench-summary.json` and the test output before publishing. All claim and source inputs in the benchmark are synthetic. No user data was sent to Sentry or to the model provider.
 
-TODO: adjust the AI disclosure line to match the official template wording if the template asks for one.
