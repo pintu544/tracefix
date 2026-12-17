@@ -28,9 +28,11 @@ Paired bench, 3 runs, median reported. Requested the Fireworks Nexus router (`au
 npm install
 npm test
 npm run bench          # deterministic harness, untraced
-FIREWORKS_API_KEY=... npm run bench:live          # live model, untraced
-FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write   # live + traced + bench-summary.json
+TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... npm run bench:live          # live model, untraced
+TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write   # live + traced + bench-summary.json
 ```
+
+`TRACEFIX_MODEL=auto` is required to reproduce the 17 Dec Nexus bench above; the code default (`accounts/fireworks/models/glm-5p3`) is the 16 Dec historical route and will not reproduce these numbers (and 403s on a Nexus-plan key).
 
 ## Remaining (22–27 Dec)
 1. Real Sentry screenshots from the 17 Dec traced Nexus run per `SCREENSHOTS.md` (conversation ids in `bench-summary.json`; Agents overview, before/after waterfalls, chat-span usage, Conversations; check no DSN/org slug visible). Summary graphics regenerated to the 17 Dec numbers 17 Dec (`screenshots/make_graphics.py`).

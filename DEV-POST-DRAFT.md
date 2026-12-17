@@ -13,7 +13,7 @@ Before publishing:
      so the disclosure below is voluntary and stays.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
   3. Check screenshots show no DSN, org slug, or account email.
-  4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 4/4).
+  4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 9/9).
      Traced Nexus re-bench DONE 17 Dec (router `auto`, served
      deepseek-v4p1-flash-1214-ultrafast, 848 -> 477, -44%); no billing
      cleared, no spend. Graphics + narration audio regenerated to the
@@ -50,7 +50,7 @@ Two claims are false on purpose. "Pro plan costs $50/mo" and "Free tier allows 1
 
 ## Demo
 
-TODO: embed the final demo video here (3 minutes or less; narration recorded at 2:08). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
+TODO: embed the final demo video here (3 minutes or less; narration recorded at 2:21). Script: `DEMO-SCRIPT.md` in the repo. The video shows a live run, the Sentry span tree, the repeated `read_source src/pricing` and `chat` spans, the cache and grouping fix, and the after-fix run with the numbers table.
 
 The narration is a generated voice, disclosed here; the numbers it reads are the benchmark numbers below.
 
@@ -67,7 +67,7 @@ npm run bench
 `npm test` runs nine tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, a mock-transport test asserting the traced run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes, and validity-gate tests (served-model recording, router-name and truncated-reply refusal, mixed-model refusal). The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
 
 ```bash
-FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
+TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
 ```
 
 ## How I Traced My Agent with Sentry
