@@ -38,6 +38,7 @@ def card(title, lines, path):
 def graphic(src, path):
     img = Image.open(ROOT / src).convert("RGB").resize((W, H))
     d = ImageDraw.Draw(img)
+    d.rectangle((0, H - 84, W, H), fill=BG)
     d.text((60, H - 70), "DRAFT - replace with Sentry dashboard capture before submitting",
            font=font(32), fill=ACCENT)
     img.save(path)
@@ -45,17 +46,17 @@ def graphic(src, path):
 
 # (slide builder, narration paragraph word count) - durations scale to audio
 SLIDES = [
-    (lambda p: graphic("screenshots/tracefix-bench.png", p), 39),
+    (lambda p: graphic("screenshots/tracefix-bench.png", p), 40),
     (lambda p: card("The setup", ["6 claims - 3 sources", "4 claims point at src/pricing",
-                                  "2 claims false on purpose", "ClaimCheck = prior work; tracing + fix = this challenge"], p), 63),
-    (lambda p: graphic("screenshots/tracefix-spans.png", p), 61),
+                                  "2 claims false on purpose", "ClaimCheck = prior work; tracing + fix = this challenge"], p), 61),
+    (lambda p: graphic("screenshots/tracefix-spans.png", p), 60),
     (lambda p: card("The fix", ["Per-run source cache in the tool layer",
                                  "Claims grouped by source: source sent once",
-                                 "Grouping cuts the tokens; cache cuts repeat reads"], p), 62),
-    (lambda p: graphic("screenshots/tracefix-runs.png", p), 74),
+                                 "Grouping cuts the tokens; cache cuts repeat reads"], p), 67),
+    (lambda p: graphic("screenshots/tracefix-runs.png", p), 75),
     (lambda p: card("Honest limits", ["6 synthetic claims - 1 model - 3 runs",
-                                       "Mechanism proven, not a universal 42%",
-                                       "github.com/pintu544/tracefix  #sentrychallenge"], p), 40),
+                                       "Mechanism proven, not a universal 44%",
+                                       "github.com/pintu544/tracefix  #sentrychallenge"], p), 36),
 ]
 
 def main():

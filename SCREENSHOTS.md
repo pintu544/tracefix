@@ -56,9 +56,9 @@ runs. Do not screenshot the old bare-op traces as final evidence.
 - No DSN, org slug, project slug, account email, or API key visible
   (check URL bar, sidebar, and span attributes).
 - Browser zoom so span names/attributes are readable at 1080p.
-- The three existing `screenshots/tracefix-*.png` graphics are labelled
-  summaries/schematic AND stale (16 Dec glm numbers) — regenerate to the
-  17 Dec bench before any use, never present them as dashboard shots.
+- The three `screenshots/tracefix-*.png` graphics are labelled
+  summaries/schematic, regenerated 17 Dec to the Nexus re-bench by
+  `screenshots/make_graphics.py` — never present them as dashboard shots.
 - Chat spans are named `chat auto` (requested router); caption screenshots
   with the served model `deepseek-v4p1-flash-1214-ultrafast`
   (`gen_ai.response.model`) so `auto` is not read as the model.

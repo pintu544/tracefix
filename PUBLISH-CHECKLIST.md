@@ -21,13 +21,14 @@ Nothing in this repo is published/filed yet.
       deterministic `npm run bench` reproduces 781 -> 388 labelled estimates.
 - [x] Repo public, description/topics/homepage set:
       https://github.com/pintu544/tracefix (HTTP 200 checked 17 Dec).
-- [ ] Narration text updated to 17 Dec numbers; `demo/narration.mp3`
-      still carries 16 Dec numbers - re-record and re-check <=3:00.
-- [ ] Summary graphics STALE: all three `screenshots/tracefix-*.png`
-      still show the 16 Dec glm bench (984 -> 569, -42%). Regenerate to
-      17 Dec numbers (848 -> 477, -44%, served deepseek model) before
-      publishing; `tracefix-bench.png` is the cover candidate only after
-      regeneration (template: cover optional).
+- [x] Narration re-recorded 17 Dec to the 17 Dec numbers
+      (`demo/narration.mp3`, generated voice Brian/eleven_v3, disclosed;
+      2:21, <=3:00) from `demo/narration.txt`.
+- [x] Summary graphics regenerated 17 Dec to the 17 Dec bench
+      (848 -> 477, -44%, served deepseek-v4p1-flash-1214-ultrafast via
+      router `auto`) by `screenshots/make_graphics.py` reading
+      `bench-summary.json`; `tracefix-bench.png` is the cover candidate
+      (template: cover optional).
 - [x] DRAFT slideshow rebuilt from fixed graphics, DRAFT footer burned in,
       gitignored — timing QA only, NOT submittable.
 
@@ -35,9 +36,8 @@ Nothing in this repo is published/filed yet.
 1. ~~Fireworks 412 / fresh traced run~~ DONE 17 Dec via Nexus router
    `auto` within existing access (no billing cleared, no spend):
    848 -> 477 (-44%), served model recorded, conversation ids in
-   `bench-summary.json`. Remaining from that change-together set:
-   regenerate all three summary graphics + `demo/narration.mp3` to the
-   17 Dec numbers before publishing.
+   `bench-summary.json`. Graphics + narration regenerated to the 17 Dec
+   numbers 17 Dec; DRAFT slideshow rebuilt (gitignored, timing QA only).
 2. **Real Sentry screenshots** per `SCREENSHOTS.md` — needs Pintu's signed-in
    Sentry session (or auth token + org/project slug added to Doppler by
    Pintu; never paste in chat). Agents overview, before/after waterfalls,

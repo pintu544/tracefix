@@ -7,7 +7,8 @@ Before publishing:
      line + What I Built / Demo / Code / How I Traced My Agent with Sentry /
      What the Traces Showed / Traces and Screenshots / Bonus; tags
      devchallenge, sentrychallenge). Cover image is optional in the template;
-     screenshots/tracefix-bench.png (1600x900) is the cover candidate AFTER regeneration to 17 Dec numbers (current file still shows 16 Dec glm numbers).
+     screenshots/tracefix-bench.png (1600x900, regenerated 17 Dec to the
+     Nexus re-bench numbers) is the cover candidate.
      Template asks for no AI-disclosure wording; FAQ says AI use is allowed,
      so the disclosure below is voluntary and stays.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
@@ -15,8 +16,8 @@ Before publishing:
   4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 4/4).
      Traced Nexus re-bench DONE 17 Dec (router `auto`, served
      deepseek-v4p1-flash-1214-ultrafast, 848 -> 477, -44%); no billing
-     cleared, no spend. Graphics + narration audio still carry 16 Dec
-     numbers - regenerate before publishing.
+     cleared, no spend. Graphics + narration audio regenerated to the
+     17 Dec numbers 17 Dec.
   5. Add a Conversations-view finding to Bonus only if the final run shows one.
   6. Test every link logged out after publishing.
 Tags: devchallenge, sentrychallenge (front matter)
@@ -127,7 +128,7 @@ Naming the two versions `before-fix` and `after-fix` in the agent name made the 
 
 One honest note on token usage: the token counts in this post come from the model provider's usage field in the API response. The harness copies them onto the `gen_ai.chat` spans as `gen_ai.usage.*` attributes and totals them on the agent span, so Sentry shows the same numbers the benchmark recorded. I am not claiming the dashboard computed the token savings for me; it showed me the repeated work and where the tokens went.
 
-TODO before publishing: numbers below are from the 17 Dec traced Nexus re-bench (`bench-summary.json` + `bench-raw-2026-12-17.json`); the 16 Dec glm-5p3 bench is preserved as a labelled historical artifact only. Regenerate the three summary graphics and narration audio to these numbers, take real dashboard screenshots from the 17 Dec conversation ids, and verify the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
+TODO before publishing: numbers below are from the 17 Dec traced Nexus re-bench (`bench-summary.json` + `bench-raw-2026-12-17.json`); the 16 Dec glm-5p3 bench is preserved as a labelled historical artifact only. Summary graphics and narration audio were regenerated to these numbers 17 Dec. Still take real dashboard screenshots from the 17 Dec conversation ids, and verify the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
 
 ## What the Traces Showed
 

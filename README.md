@@ -33,7 +33,7 @@ FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write   # live + traced 
 ```
 
 ## Remaining (22–27 Dec)
-1. Real Sentry screenshots from the 17 Dec traced Nexus run per `SCREENSHOTS.md` (conversation ids in `bench-summary.json`); regenerate the three summary graphics + narration audio to the 17 Dec numbers before publishing (Agents overview, before/after waterfalls, chat-span usage, Conversations; check no DSN/org slug visible).
-2. Final demo ≤3 min: narration text updated to 17 Dec numbers, `demo/narration.mp3` must be re-recorded (generated voice — AI allowed per challenge FAQ, disclose it); swap draft slides for dashboard capture.
+1. Real Sentry screenshots from the 17 Dec traced Nexus run per `SCREENSHOTS.md` (conversation ids in `bench-summary.json`; Agents overview, before/after waterfalls, chat-span usage, Conversations; check no DSN/org slug visible). Summary graphics regenerated to the 17 Dec numbers 17 Dec (`screenshots/make_graphics.py`).
+2. Final demo ≤3 min: narration text + audio on 17 Dec numbers (`demo/narration.mp3` re-recorded 17 Dec, 2:21, generated voice — AI allowed per challenge FAQ, disclose it); swap draft slides for dashboard capture.
 3. DEV post mapped to official template (`DEV-POST-DRAFT.md`) + #sentrychallenge, publish 27 Dec evening IST; hard deadline 28 Dec 13:29 IST (27 Dec 23:59 PST).
 4. Public repo: https://github.com/pintu544/tracefix
