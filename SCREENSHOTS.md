@@ -23,21 +23,19 @@ on `gen_ai.*` ops/attributes. Code was fixed 17 Dec:
   the Fireworks usage response, input/output messages)
 - Agent span carries total `gen_ai.usage.*`; bench prints both conversation
   ids per run for exact lookup
-- Verified locally: `npm test` 4/4, including a mock-transport test that
+- Verified locally: `npm test` 9/9, including a mock-transport test that
   asserts the emitted envelope's gen_ai ops/attributes. Dashboard visibility
   is still unverified until someone looks.
 
-Blocker for the re-run: the Fireworks account was suspended (412) on
-16 Dec evening. Confirm billing is cleared before re-running, or decide a
-model/provider change and re-bench + update every number honestly. Do not
-screenshot the old bare-op traces as if they were the final instrumentation.
+Fresh traced run DONE 17 Dec via Nexus router `auto` (served
+deepseek-v4p1-flash-1214-ultrafast, no billing cleared/spend);
+conversation ids are in `bench-summary.json` perRun. Screenshot those
+runs. Do not screenshot the old bare-op traces as final evidence.
 
 ## Capture sequence (after the fresh traced run)
 
-1. Run `FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write`
-   (keys from Doppler/env, never typed into a shared screen). Save the
-   printed conversation ids and the new `bench-summary.json`; update the
-   DEV draft table + graphics if numbers moved.
+1. Use the 17 Dec conversation ids in `bench-summary.json` perRun (no
+   re-run needed; Nexus access ends 23 Dec 05:29 IST if one ever is).
 2. In Sentry: **Dashboards → AI Agents** (Overview / Models / Tools).
    Screenshot the overview showing `claimcheck-before-fix` and
    `claimcheck-after-fix` → `screenshots/sentry-agents-overview.png`.
@@ -59,4 +57,8 @@ screenshot the old bare-op traces as if they were the final instrumentation.
   (check URL bar, sidebar, and span attributes).
 - Browser zoom so span names/attributes are readable at 1080p.
 - The three existing `screenshots/tracefix-*.png` graphics are labelled
-  summaries/schematic — keep them, never present them as dashboard shots.
+  summaries/schematic AND stale (16 Dec glm numbers) — regenerate to the
+  17 Dec bench before any use, never present them as dashboard shots.
+- Chat spans are named `chat auto` (requested router); caption screenshots
+  with the served model `deepseek-v4p1-flash-1214-ultrafast`
+  (`gen_ai.response.model`) so `auto` is not read as the model.

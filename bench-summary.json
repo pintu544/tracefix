@@ -1,54 +1,66 @@
 {
-  "generatedAt": "2026-12-16T04:07:42.228Z",
-  "note": "LIVE model bench: real Fireworks usage tokens, median of paired runs. Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once).",
-  "model": "accounts/fireworks/models/glm-5p3",
-  "provider": "Fireworks",
+  "generatedAt": "2026-12-17T08:07:28.096Z",
+  "note": "LIVE model bench: provider usage tokens from the API response, median of paired runs. Requested router `auto`; served model(s) recorded per run from each response. Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once). Same-model check is name-level (served model string), backed by identical prompt tokens across runs.",
+  "requestedModel": "auto",
+  "servedModels": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "model": "deepseek-v4p1-flash-1214-ultrafast",
+  "provider": "Fireworks Nexus router",
   "traced": true,
   "runs": 3,
   "before": {
     "sourceReads": 6,
     "cacheHits": 0,
     "modelCalls": 6,
-    "promptTokens": 455,
-    "completionTokens": 529,
-    "totalTokens": 984,
-    "latencyMs": 11327,
+    "promptTokens": 580,
+    "completionTokens": 268,
+    "totalTokens": 848,
+    "latencyMs": 9437,
     "passed": "18/18"
   },
   "after": {
     "sourceReads": 3,
     "cacheHits": 3,
     "modelCalls": 3,
-    "promptTokens": 254,
-    "completionTokens": 315,
-    "totalTokens": 569,
-    "latencyMs": 6051,
+    "promptTokens": 316,
+    "completionTokens": 161,
+    "totalTokens": 477,
+    "latencyMs": 4212,
     "passed": "18/18"
   },
-  "tokenReductionPct": 42,
+  "tokenReductionPct": 44,
   "perRun": [
     {
       "before": {
         "sourceReads": 6,
         "cacheHits": 0,
         "modelCalls": 6,
-        "promptTokens": 455,
-        "completionTokens": 529,
-        "totalTokens": 984,
-        "latencyMs": 11327,
+        "promptTokens": 580,
+        "completionTokens": 268,
+        "totalTokens": 848,
+        "latencyMs": 11938,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-before-fix-live-7a2445bc-86bd-47ad-a899-006259b51aa9",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       },
       "after": {
         "sourceReads": 3,
         "cacheHits": 3,
         "modelCalls": 3,
-        "promptTokens": 254,
-        "completionTokens": 366,
-        "totalTokens": 620,
-        "latencyMs": 6051,
+        "promptTokens": 316,
+        "completionTokens": 161,
+        "totalTokens": 477,
+        "latencyMs": 4212,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-after-fix-live-8703d9ea-c284-4ffb-817a-489a053c3ab0",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       }
     },
     {
@@ -56,23 +68,31 @@
         "sourceReads": 6,
         "cacheHits": 0,
         "modelCalls": 6,
-        "promptTokens": 455,
-        "completionTokens": 524,
-        "totalTokens": 979,
-        "latencyMs": 9945,
+        "promptTokens": 580,
+        "completionTokens": 260,
+        "totalTokens": 840,
+        "latencyMs": 9437,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-before-fix-live-17fe2a49-08d2-4e76-b8f8-d95d03d3ef18",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       },
       "after": {
         "sourceReads": 3,
         "cacheHits": 3,
         "modelCalls": 3,
-        "promptTokens": 254,
-        "completionTokens": 315,
-        "totalTokens": 569,
-        "latencyMs": 4896,
+        "promptTokens": 316,
+        "completionTokens": 159,
+        "totalTokens": 475,
+        "latencyMs": 3982,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-after-fix-live-37fdc74a-6263-491c-bf0d-d13894af7a5b",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       }
     },
     {
@@ -80,23 +100,31 @@
         "sourceReads": 6,
         "cacheHits": 0,
         "modelCalls": 6,
-        "promptTokens": 455,
-        "completionTokens": 549,
-        "totalTokens": 1004,
-        "latencyMs": 14554,
+        "promptTokens": 580,
+        "completionTokens": 274,
+        "totalTokens": 854,
+        "latencyMs": 7694,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-before-fix-live-1dc9aed1-cd21-4c55-b012-95797eab35b3",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       },
       "after": {
         "sourceReads": 3,
         "cacheHits": 3,
         "modelCalls": 3,
-        "promptTokens": 254,
-        "completionTokens": 313,
-        "totalTokens": 567,
-        "latencyMs": 6472,
+        "promptTokens": 316,
+        "completionTokens": 161,
+        "totalTokens": 477,
+        "latencyMs": 4865,
         "passed": 6,
-        "total": 6
+        "total": 6,
+        "conversationId": "tracefix-after-fix-live-6f47e709-45f8-468d-b8e8-00b9e1584ba7",
+        "servedModels": [
+          "deepseek-v4p1-flash-1214-ultrafast"
+        ]
       }
     }
   ]

@@ -11,6 +11,9 @@
 import * as Sentry from "@sentry/node";
 import { writeFileSync } from "node:fs";
 import { TASKS, makeTools } from "./agent.js";
+import { validateResponse, assertSingleServedModel, uniqueServedModels, routeLabel } from "./bench-validity.js";
+
+const rawCalls = []; // per-call served model/usage/finish_reason for bench-raw-<date>.json
 
 const MODEL = process.env.TRACEFIX_MODEL || "accounts/fireworks/models/glm-5p3";
 const API = "https://api.fireworks.ai/inference/v1/chat/completions";
@@ -40,21 +43,10 @@ async function modelVerdicts(sourceText, claims) {
   });
   if (!res.ok) throw new Error(`Fireworks ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const data = await res.json();
-  const text = data.choices?.[0]?.message?.content ?? "";
-  const match = text.match(/\[[\s\S]*?\]/);
-  if (!match) throw new Error(`unparseable verdicts: ${text.slice(0, 200)}`);
-  const verdicts = JSON.parse(match[0]).map(Boolean);
-  if (verdicts.length !== claims.length) throw new Error(`verdict count ${verdicts.length} != claims ${claims.length}`);
-  return {
-    verdicts,
-    prompt,
-    responseText: text,
-    responseModel: data.model ?? MODEL,
-    finishReason: data.choices?.[0]?.finish_reason ?? null,
-    promptTokens: data.usage?.prompt_tokens ?? 0,
-    completionTokens: data.usage?.completion_tokens ?? 0,
-    latencyMs: Date.now() - t0,
-  };
+  const v = validateResponse(data, claims.length); // fails on missing/router model or non-stop finish
+  const record = { ...v, prompt, claims, requestedModel: MODEL, latencyMs: Date.now() - t0, _run: currentRun, _variant: currentVariant };
+  rawCalls.push(record);
+  return record;
 }
 
 // One traced run: gen_ai.invoke_agent parent, gen_ai.execute_tool and
@@ -102,6 +94,7 @@ async function runVariant(variant, cache, body) {
             "gen_ai.conversation.id": conversationId,
             "gen_ai.request.model": MODEL,
             "gen_ai.request.temperature": 0,
+            ...(routeLabel(MODEL).route ? { "tracefix.route": routeLabel(MODEL).route } : {}),
           },
         },
         async (span) => {
@@ -137,6 +130,7 @@ async function runVariant(variant, cache, body) {
           "gen_ai.conversation.id": conversationId,
           "gen_ai.provider.name": "fireworks",
           "gen_ai.request.model": MODEL,
+          ...(routeLabel(MODEL).route ? { "tracefix.route": routeLabel(MODEL).route } : {}),
           "tracefix.variant": variant,
           "tracefix.cache_enabled": cache,
         },
@@ -195,9 +189,14 @@ async function runAfter() {
 const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 const RUNS = Number(process.env.TRACEFIX_RUNS || 3);
 const runs = [];
+let currentRun = -1, currentVariant = null;
 for (let i = 0; i < RUNS; i++) {
+  currentRun = i; currentVariant = "before";
   const before = await runBefore();
+  currentVariant = "after";
   const after = await runAfter();
+  before.servedModels = uniqueServedModels(rawCalls.filter((c) => c._run === i && c._variant === "before"));
+  after.servedModels = uniqueServedModels(rawCalls.filter((c) => c._run === i && c._variant === "after"));
   runs.push({ before, after });
   console.log(`run ${i + 1}: before ${before.totalTokens} tok ${before.passed}/${before.total} | after ${after.totalTokens} tok ${after.passed}/${after.total}`);
   if (traced) console.log(`  conversations: before=${before.conversationId} after=${after.conversationId}`);
@@ -215,11 +214,24 @@ const agg = (side) => ({
   passed: `${runs.reduce((s, r) => s + r[side].passed, 0)}/${runs.reduce((s, r) => s + r[side].total, 0)}`,
 });
 const before = agg("before"), after = agg("after");
+const servedModels = assertSingleServedModel(rawCalls, {
+  allowMixed: process.env.TRACEFIX_ALLOW_MIXED === "1",
+});
+const { provider, route } = routeLabel(MODEL);
 const summary = {
   generatedAt: new Date().toISOString(),
-  note: "LIVE model bench: real Fireworks usage tokens, median of paired runs. Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once).",
-  model: MODEL,
-  provider: "Fireworks",
+  note:
+    "LIVE model bench: provider usage tokens from the API response, median of paired runs. " +
+    (route
+      ? `Requested router \`${route}\`; served model(s) recorded per run from each response. `
+      : "") +
+    "Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once). " +
+    "Same-model check is name-level (served model string), backed by identical prompt tokens across runs.",
+  requestedModel: MODEL,
+  servedModels,
+  // `model` is the single served model only; never a router name.
+  ...(servedModels.length === 1 ? { model: servedModels[0] } : {}),
+  provider,
   traced,
   runs: RUNS,
   before,
@@ -228,4 +240,12 @@ const summary = {
   perRun: runs,
 };
 console.log(JSON.stringify(summary, null, 2));
-if (process.argv.includes("--write")) writeFileSync(new URL("../bench-summary.json", import.meta.url), JSON.stringify(summary, null, 2) + "\n");
+if (process.argv.includes("--write")) {
+  writeFileSync(new URL("../bench-summary.json", import.meta.url), JSON.stringify(summary, null, 2) + "\n");
+  const date = summary.generatedAt.slice(0, 10);
+  writeFileSync(
+    new URL(`../bench-raw-${date}.json`, import.meta.url),
+    JSON.stringify({ generatedAt: summary.generatedAt, requestedModel: MODEL, servedModels, calls: rawCalls }, null, 2) + "\n",
+  );
+  console.log(`wrote bench-summary.json + bench-raw-${date}.json (${rawCalls.length} calls, served: ${servedModels.join(", ")})`);
+}

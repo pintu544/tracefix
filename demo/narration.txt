@@ -1,4 +1,4 @@
-My claim-checking agent was reading the same source four times and calling the model six times for six claims. Sentry traces showed me the pattern. After the fix, tokens dropped 42 percent and every verdict stayed correct. Here is how.
+My claim-checking agent was reading the same source four times and calling the model six times for six claims. Sentry traces showed me the pattern. After the fix, tokens dropped 44 percent and every verdict stayed correct. Here is how.
 
 The setup is small on purpose. Six claims, three sources, and four of the claims point at the same pricing source. Two claims are false on purpose, so the benchmark catches a fix that saves tokens by getting answers wrong. The claim-checking idea comes from my earlier project, ClaimCheck. The tracing and the fix are what I built for this challenge.
 
@@ -6,6 +6,6 @@ Each run is one invoke agent span with the tool calls and model calls under it. 
 
 The fix is two small changes. A per-run cache in the tool layer, so repeat claims about a source hit memory instead of re-reading it. And claims grouped by source, so each source text goes to the model once with all of its claims in one prompt. Grouping is what cuts the tokens. The cache removes repeat reads, which would matter with real file or network reads.
 
-After the fix: three source reads with three cache hits, three model calls instead of six. Median total tokens across three paired runs on a live model went from 984 to 569. Prompt tokens fell from 455 to 254, and that part is deterministic. Verdicts stayed 18 out of 18 on both sides. Latency also dropped, from 11.3 to 6.1 seconds of summed model time, though three runs is too few to promise that number.
+After the fix: three source reads with three cache hits, three model calls instead of six. Median total tokens across three paired runs on a live model went from 848 to 477. Prompt tokens fell from 580 to 316, and that part is deterministic. Verdicts stayed 18 out of 18 on both sides. Latency also dropped, from 9.4 to 4.2 seconds of summed model time, though three runs is too few to promise that number.
 
-Honest limits: six synthetic claims, one model, three runs. This proves the mechanism on this workload, not a 42 percent saving everywhere. Code, benchmark data, and tests are in the repo. Link is in the post.
+Honest limits: six synthetic claims, one model, three runs. This proves the mechanism on this workload, not a 44 percent saving everywhere. Code, benchmark data, and tests are in the repo. Link is in the post.

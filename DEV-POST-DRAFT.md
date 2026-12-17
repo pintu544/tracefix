@@ -7,35 +7,36 @@ Before publishing:
      line + What I Built / Demo / Code / How I Traced My Agent with Sentry /
      What the Traces Showed / Traces and Screenshots / Bonus; tags
      devchallenge, sentrychallenge). Cover image is optional in the template;
-     screenshots/tracefix-bench.png (1600x900) is the ready candidate.
+     screenshots/tracefix-bench.png (1600x900) is the cover candidate AFTER regeneration to 17 Dec numbers (current file still shows 16 Dec glm numbers).
      Template asks for no AI-disclosure wording; FAQ says AI use is allowed,
      so the disclosure below is voluntary and stays.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
   3. Check screenshots show no DSN, org slug, or account email.
   4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 4/4).
-     Re-run the traced live bench so screenshots show them; update numbers, graphics and narration if
-     the new run differs. Fireworks account was suspended 16 Dec - confirm it
-     can run, or decide a model/provider change and re-bench honestly.
+     Traced Nexus re-bench DONE 17 Dec (router `auto`, served
+     deepseek-v4p1-flash-1214-ultrafast, 848 -> 477, -44%); no billing
+     cleared, no spend. Graphics + narration audio still carry 16 Dec
+     numbers - regenerate before publishing.
   5. Add a Conversations-view finding to Bonus only if the final run shows one.
   6. Test every link logged out after publishing.
 Tags: devchallenge, sentrychallenge (front matter)
 -->
 
 ---
-title: "Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 42%"
+title: "Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 44%"
 published: false
 tags: devchallenge, sentrychallenge
 ---
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
 
-My claim-checking agent had a quiet waste problem. Six claims went in, three sources should have covered them, and the agent still made six source reads, four of them the same pricing source, and six model calls. I set up a small synthetic workload where that kind of repeat work could hide, then used Sentry traces to see exactly where it landed and what it cost. After a small cache and grouping change, the same six claims took three source reads and three model calls, total tokens dropped from a median of 984 to 569, and every verdict stayed correct.
+My claim-checking agent had a quiet waste problem. Six claims went in, three sources should have covered them, and the agent still made six source reads, four of them the same pricing source, and six model calls. I set up a small synthetic workload where that kind of repeat work could hide, then used Sentry traces to see exactly where it landed and what it cost. After a small cache and grouping change, the same six claims took three source reads and three model calls, total tokens dropped from a median of 848 to 477, and every verdict stayed correct.
 
 This post is the trace, the fix, and the before/after numbers, including the parts that are weaker than they look.
 
 ## What I Built
 
-TraceFix is a small harness around the claim-checking idea from ClaimCheck, an earlier project of mine. ClaimCheck is prior work and I am crediting it as such. What I built for this challenge is the Sentry instrumentation, the paired before/after benchmark, and the fix the traces pointed at. It is for anyone running a tool-calling agent who suspects repeat work is hiding in a correct-looking output. The harness is plain Node.js (no agent framework) with `@sentry/node` manual spans; the live benchmark calls `accounts/fireworks/models/glm-5p3` on Fireworks at temperature 0.
+TraceFix is a small harness around the claim-checking idea from ClaimCheck, an earlier project of mine. ClaimCheck is prior work and I am crediting it as such. What I built for this challenge is the Sentry instrumentation, the paired before/after benchmark, and the fix the traces pointed at. It is for anyone running a tool-calling agent who suspects repeat work is hiding in a correct-looking output. The harness is plain Node.js (no agent framework) with `@sentry/node` manual spans; the live benchmark calls the Fireworks Nexus router (`auto`) at temperature 0; the router served `deepseek-v4p1-flash-1214-ultrafast` for all 27 calls in this bench, recorded per run in `bench-summary.json` (raw per-call responses in `bench-raw-2026-12-17.json`).
 
 The setup is deliberately small and synthetic so the waste is easy to count:
 
@@ -62,7 +63,7 @@ npm test
 npm run bench
 ```
 
-`npm test` runs four tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, and a mock-transport test asserting the traced run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes. The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
+`npm test` runs nine tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, a mock-transport test asserting the traced run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes, and validity-gate tests (served-model recording, router-name and truncated-reply refusal, mixed-model refusal). The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
 
 ```bash
 FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
@@ -116,9 +117,9 @@ So a trace reads like this:
 ```text
 gen_ai.invoke_agent  invoke_agent claimcheck before-fix (live)
   gen_ai.execute_tool  execute_tool read_source   (src/pricing)
-  gen_ai.chat          chat accounts/fireworks/models/glm-5p3
+  gen_ai.chat          chat auto  (gen_ai.response.model: deepseek-v4p1-flash-1214-ultrafast)
   gen_ai.execute_tool  execute_tool read_source   (src/pricing again)
-  gen_ai.chat          chat accounts/fireworks/models/glm-5p3
+  gen_ai.chat          chat auto  (gen_ai.response.model: deepseek-v4p1-flash-1214-ultrafast)
   ... (same pair again for every claim)
 ```
 
@@ -126,7 +127,7 @@ Naming the two versions `before-fix` and `after-fix` in the agent name made the 
 
 One honest note on token usage: the token counts in this post come from the model provider's usage field in the API response. The harness copies them onto the `gen_ai.chat` spans as `gen_ai.usage.*` attributes and totals them on the agent span, so Sentry shows the same numbers the benchmark recorded. I am not claiming the dashboard computed the token savings for me; it showed me the repeated work and where the tokens went.
 
-TODO before publishing: the `bench-summary.json` numbers below are from the 16 Dec traced run, which predates the `gen_ai.*` span attributes. Re-run the traced live bench with the current code before screenshots, then either update the table/graphics to the new run or state plainly that the screenshots are a fresh run of the same setup. Verify in the real dashboard that the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
+TODO before publishing: numbers below are from the 17 Dec traced Nexus re-bench (`bench-summary.json` + `bench-raw-2026-12-17.json`); the 16 Dec glm-5p3 bench is preserved as a labelled historical artifact only. Regenerate the three summary graphics and narration audio to these numbers, take real dashboard screenshots from the 17 Dec conversation ids, and verify the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
 
 ## What the Traces Showed
 
@@ -186,29 +187,29 @@ The cache is per run, in memory, with no expiry. That is fine here because a run
 
 ### Before and after
 
-I ran the pair three times against a live model, `accounts/fireworks/models/glm-5p3` on Fireworks, at temperature 0. Token counts are the provider's reported usage. The table shows the median of the three runs for each metric. Full per-run data is in `bench-summary.json` in the repo.
+I ran the pair three times against a live model via the Fireworks Nexus router (`auto`) at temperature 0. The router served `deepseek-v4p1-flash-1214-ultrafast` for every one of the 27 calls; the bench records the served model from each response and refuses to write a summary if calls were served by different models. A router can serve a different model tomorrow — the before/after comparison here is valid because both variants were served by the same model in this run. Token counts are the provider's reported usage, and completion tokens include the model's reasoning tokens. The table shows the median of the three runs for each metric. Full per-run data is in `bench-summary.json` in the repo.
 
 | Metric (median of 3) | Before fix | After fix |
 |---|---:|---:|
 | Source reads | 6 | 3 (+3 cache hits) |
 | Model calls | 6 | 3 |
-| Prompt tokens | 455 | 254 |
-| Completion tokens | 529 | 315 |
-| Total tokens | 984 | 569 (-42%) |
-| Model latency (summed) | 11.3 s | 6.1 s |
+| Prompt tokens | 580 | 316 |
+| Completion tokens | 268 | 161 |
+| Total tokens | 848 | 477 (-44%) |
+| Model latency (summed) | 9.4 s | 4.2 s |
 | Verdicts correct | 18/18 | 18/18 |
 
-Per run, total tokens went 984 to 620, 979 to 569, and 1004 to 567, a reduction of 37% to 44% depending on the run. Each table row is that metric's own median, so rows can come from different runs. Verdicts were 6/6 in every run on both sides, including the two claims that should be rejected.
+Per run, total tokens went 848 to 477, 840 to 475, and 854 to 477, a reduction of about 44% in every run. Each table row is that metric's own median, so rows can come from different runs. Verdicts were 6/6 in every run on both sides, including the two claims that should be rejected.
 
-The prompt token drop is the part I trust most. Prompt tokens were identical in all three runs on each side (455 before, 254 after) because the prompts are deterministic. The source text simply stops being sent four times. Completion tokens moved around more, which is normal model variance, and they are part of why the headline number is 42% and not a rounder claim.
+The prompt token drop is the part I trust most. Prompt tokens were identical in all three runs on each side (580 before, 316 after) because the prompts are deterministic. The source text simply stops being sent four times. Completion tokens moved around more, which is normal model variance, and they are part of why the headline number is 44% and not a rounder claim.
 
 ### Caveats
 
-The claim set is tiny and synthetic. Six claims, three one-line sources, one model, three runs. This shows the mechanism and its size on this workload. It does not prove a 42% saving on a real agent with long documents, and I would not quote it that way.
+The claim set is tiny and synthetic. Six claims, three one-line sources, one model, three runs. This shows the mechanism and its size on this workload. It does not prove a 44% saving on a real agent with long documents, and I would not quote it that way.
 
 Grouping claims by source also changes the prompt shape, not just the token count. One call now judges four claims at once instead of one claim per call. Verdicts held here, but on harder claims a grouped prompt could behave differently, and that needs its own test before anyone copies the pattern.
 
-Latency is summed model time from the harness, not end-to-end wall clock, and three runs is too few to say much about latency anyway. I am reporting it because it moved in the same direction, not because 6.1 s is a promise.
+Latency is summed model time from the harness, not end-to-end wall clock, and three runs is too few to say much about latency anyway. I am reporting it because it moved in the same direction, not because 4.2 s is a promise.
 
 An earlier version of this benchmark used a deterministic stand-in checker with estimated tokens (781 to 388). Those estimates are superseded by the live numbers above and I have left them out of the results on purpose.
 

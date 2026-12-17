@@ -1,0 +1,621 @@
+{
+  "generatedAt": "2026-12-17T08:07:28.096Z",
+  "requestedModel": "auto",
+  "servedModels": [
+    "deepseek-v4p1-flash-1214-ultrafast"
+  ],
+  "calls": [
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-95997f97",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 42,
+      "promptTokens": 98,
+      "completionTokens": 47,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 3215,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-72a6a4f9",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 20,
+      "promptTokens": 97,
+      "completionTokens": 25,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 3 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 3 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 3524,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-09c730d0",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 41,
+      "promptTokens": 98,
+      "completionTokens": 46,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $50/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $50/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1253,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-99814558",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 52,
+      "promptTokens": 96,
+      "completionTokens": 57,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1485,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-5866e680",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 45,
+      "promptTokens": 94,
+      "completionTokens": 50,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1308,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-a485abc0",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 38,
+      "promptTokens": 97,
+      "completionTokens": 43,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1153,
+      "_run": 0,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "responseText": "[true,true,false,false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-67561b7a",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 43,
+      "promptTokens": 126,
+      "completionTokens": 54,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n2. Free tier allows 3 projects\n3. Pro plan costs $50/mo\n4. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo",
+        "Free tier allows 3 projects",
+        "Pro plan costs $50/mo",
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1615,
+      "_run": 0,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-0c02127f",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 51,
+      "promptTokens": 96,
+      "completionTokens": 56,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1250,
+      "_run": 0,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-a93fd90c",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 46,
+      "promptTokens": 94,
+      "completionTokens": 51,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1347,
+      "_run": 0,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-e662dd71",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 41,
+      "promptTokens": 98,
+      "completionTokens": 46,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1917,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-57a4c134",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 17,
+      "promptTokens": 97,
+      "completionTokens": 22,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 3 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 3 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 2045,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-8f522c90",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 36,
+      "promptTokens": 98,
+      "completionTokens": 41,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $50/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $50/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1576,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-47a49087",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 51,
+      "promptTokens": 96,
+      "completionTokens": 56,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1258,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-473b3870",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 46,
+      "promptTokens": 94,
+      "completionTokens": 51,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1448,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-c7863486",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 39,
+      "promptTokens": 97,
+      "completionTokens": 44,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1193,
+      "_run": 1,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "responseText": "[true,true,false,false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-12ebf836",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 43,
+      "promptTokens": 126,
+      "completionTokens": 54,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n2. Free tier allows 3 projects\n3. Pro plan costs $50/mo\n4. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo",
+        "Free tier allows 3 projects",
+        "Pro plan costs $50/mo",
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1501,
+      "_run": 1,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-6efee354",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 50,
+      "promptTokens": 96,
+      "completionTokens": 55,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1170,
+      "_run": 1,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-6a711c56",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 45,
+      "promptTokens": 94,
+      "completionTokens": 50,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1311,
+      "_run": 1,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-41080e14",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 46,
+      "promptTokens": 98,
+      "completionTokens": 51,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1491,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-8a528bf5",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 20,
+      "promptTokens": 97,
+      "completionTokens": 25,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 3 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 3 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1305,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-a91d2d20",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 44,
+      "promptTokens": 98,
+      "completionTokens": 49,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $50/mo\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $50/mo"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1079,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-e796d131",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 51,
+      "promptTokens": 96,
+      "completionTokens": 56,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1148,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-4d664c65",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 44,
+      "promptTokens": 94,
+      "completionTokens": 49,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1215,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        false
+      ],
+      "responseText": "[false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-cdd95603",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 39,
+      "promptTokens": 97,
+      "completionTokens": 44,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1456,
+      "_run": 2,
+      "_variant": "before"
+    },
+    {
+      "verdicts": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "responseText": "[true,true,false,false]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-2840bc80",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 43,
+      "promptTokens": 126,
+      "completionTokens": 54,
+      "prompt": "Source text:\n\"\"\"Pro plan is $20/mo. Free tier: 3 projects.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Pro plan costs $20/mo\n2. Free tier allows 3 projects\n3. Pro plan costs $50/mo\n4. Free tier allows 10 projects\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Pro plan costs $20/mo",
+        "Free tier allows 3 projects",
+        "Pro plan costs $50/mo",
+        "Free tier allows 10 projects"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 2312,
+      "_run": 2,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-8cb083f4",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 51,
+      "promptTokens": 96,
+      "completionTokens": 56,
+      "prompt": "Source text:\n\"\"\"API limit 1000 req/day on free tier.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Free API limit is 1000 req/day\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Free API limit is 1000 req/day"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1251,
+      "_run": 2,
+      "_variant": "after"
+    },
+    {
+      "verdicts": [
+        true
+      ],
+      "responseText": "[true]",
+      "responseModel": "deepseek-v4p1-flash-1214-ultrafast",
+      "finishReason": "stop",
+      "responseId": "chatcmpl-ac3a5ed3",
+      "systemFingerprint": null,
+      "hasReasoningContent": true,
+      "reasoningTokens": 46,
+      "promptTokens": 94,
+      "completionTokens": 51,
+      "prompt": "Source text:\n\"\"\"99.9% uptime SLA on paid plans.\"\"\"\n\nFor each claim below, decide if it is supported by the source text.\n1. Paid SLA is 99.9%\n\nReply with ONLY a JSON array of booleans, one per claim, e.g. [true,false].",
+      "claims": [
+        "Paid SLA is 99.9%"
+      ],
+      "requestedModel": "auto",
+      "latencyMs": 1302,
+      "_run": 2,
+      "_variant": "after"
+    }
+  ]
+}
