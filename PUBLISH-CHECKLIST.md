@@ -1,11 +1,11 @@
-# TraceFix publish checklist (final prep, 17 Dec 2026)
+# TraceFix publish checklist (final prep 17 Dec, QA-updated 20 Dec 2026)
 
 Publish target: 27 Dec 2026 evening IST. Hard deadline: 28 Dec 2026 13:29 IST
 (27 Dec 23:59 PST). Entry: DEV post from the official submission template,
 tags `devchallenge, sentrychallenge`. One entry per person, 18+.
 Nothing in this repo is published/filed yet.
 
-## Ready (verified 17 Dec)
+## Ready (verified 17 Dec, re-verified 20 Dec)
 - [x] Draft sections match the live official template 1:1, incl. the
       "*This is a submission for...*" line (added 17 Dec; was missing).
 - [x] Rules: traces must include model calls, tool calls, token usage;

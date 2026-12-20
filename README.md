@@ -32,7 +32,7 @@ TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... npm run bench:live          # live mod
 TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write   # live + traced + bench-summary.json
 ```
 
-`TRACEFIX_MODEL=auto` is required to reproduce the 17 Dec Nexus bench above; the code default (`accounts/fireworks/models/glm-5p3`) is the 16 Dec historical route and will not reproduce these numbers (and 403s on a Nexus-plan key).
+The code default is `TRACEFIX_MODEL=auto`, matching the 17 Dec Nexus bench above. The 16 Dec historical route (`accounts/fireworks/models/glm-5p3`) will not reproduce these numbers (and 403s on a Nexus-plan key); set it explicitly only to rerun that historical bench.
 
 ## Remaining (22–27 Dec)
 1. Real Sentry screenshots from the 17 Dec traced Nexus run per `SCREENSHOTS.md` (conversation ids in `bench-summary.json`; Agents overview, before/after waterfalls, chat-span usage, Conversations; check no DSN/org slug visible). Summary graphics regenerated to the 17 Dec numbers 17 Dec (`screenshots/make_graphics.py`).

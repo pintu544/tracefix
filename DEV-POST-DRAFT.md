@@ -130,7 +130,7 @@ Naming the two versions `before-fix` and `after-fix` in the agent name made the 
 
 One honest note on token usage: the token counts in this post come from the model provider's usage field in the API response. The harness copies them onto the `gen_ai.chat` spans as `gen_ai.usage.*` attributes and totals them on the agent span, so Sentry shows the same numbers the benchmark recorded. I am not claiming the dashboard computed the token savings for me; it showed me the repeated work and where the tokens went.
 
-TODO before publishing: numbers below are from the 17 Dec traced Nexus re-bench (`bench-summary.json` + `bench-raw-2026-12-17.json`); the 16 Dec glm-5p3 bench is preserved as a labelled historical artifact only. Summary graphics and narration audio were regenerated to these numbers 17 Dec. Still take real dashboard screenshots from the 17 Dec conversation ids, and verify the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
+Note: numbers below are from the 17 Dec traced Nexus re-bench (`bench-summary.json` + `bench-raw-2026-12-17.json`); the 16 Dec glm-5p3 bench is preserved as a labelled historical artifact only. Summary graphics and narration audio were regenerated to these numbers 17 Dec. Still take real dashboard screenshots from the 17 Dec conversation ids, and verify the runs appear in Dashboards -> AI Agents and in Conversations; do not publish screenshots of the old bare-op spans.
 
 ## What the Traces Showed
 

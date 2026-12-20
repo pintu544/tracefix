@@ -15,7 +15,7 @@ import { validateResponse, assertSingleServedModel, uniqueServedModels, routeLab
 
 const rawCalls = []; // per-call served model/usage/finish_reason for bench-raw-<date>.json
 
-const MODEL = process.env.TRACEFIX_MODEL || "accounts/fireworks/models/glm-5p3";
+const MODEL = process.env.TRACEFIX_MODEL || "auto";
 const API = "https://api.fireworks.ai/inference/v1/chat/completions";
 if (!process.env.FIREWORKS_API_KEY) throw new Error("FIREWORKS_API_KEY env required");
 
