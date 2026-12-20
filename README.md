@@ -1,9 +1,9 @@
 # TraceFix — Sentry challenge entry (in progress)
 
-**One line:** I traced my claim-checking agent with Sentry, found it re-reading the same source for every claim, cached it, and proved the before/after.
+**One line:** I traced my claim-checking agent with Sentry, found it making one model call per claim (6 calls for 3 sources, the same source re-read 4 times), grouped claims by source with a per-run cache, and proved the before/after. Most of the token saving is the 3 removed calls' fixed prompt overhead and reasoning completions, not the 42-character source resends (see DEV-POST-DRAFT.md).
 
 - Prior work credited: ClaimCheck (Cognizant lane). TraceFix adds the Sentry instrumentation + benchmark in-window.
-- Traced runs verified in Sentry (16 Dec, bare span ops). 17 Dec: spans upgraded to Sentry `gen_ai` conventions — `gen_ai.invoke_agent` → `gen_ai.execute_tool` / `gen_ai.chat` with `gen_ai.usage.*` token attributes and per-run `gen_ai.conversation.id` — verified by mock-transport tests (`npm test` 9/9); fresh traced Nexus re-bench run 17 Dec (below), dashboard screenshots still pending (see `SCREENSHOTS.md`). DSN via Doppler `SENTRY_DSN`, never committed.
+- Traced runs verified in Sentry (16 Dec, bare span ops). 17 Dec: spans upgraded to Sentry `gen_ai` conventions — `gen_ai.invoke_agent` → `gen_ai.execute_tool` / `gen_ai.chat` with `gen_ai.usage.*` token attributes and per-run `gen_ai.conversation.id` — the `gen_ai.invoke_agent`/`gen_ai.execute_tool` spans are verified by a mock-transport test and the validity gates by unit tests (`npm test` 17/17, 20 Dec QA round); the live `gen_ai.chat` usage attributes are evidenced by the traced bench run, not unit tests; fresh traced Nexus re-bench run 17 Dec (below), dashboard screenshots still pending (see `SCREENSHOTS.md`). DSN via Doppler `SENTRY_DSN`, never committed.
 
 ## Live-model bench (17 Dec 2026, real numbers)
 
@@ -16,11 +16,11 @@ Paired bench, 3 runs, median reported. Requested the Fireworks Nexus router (`au
 | Prompt tokens | 580 | 316 |
 | Completion tokens | 268 | 161 |
 | **Total tokens** | **848** | **477 (−44%)** |
-| Model latency (summed) | 9.4 s | 4.2 s |
+| Summed model-call latency | 9.4 s | 4.2 s |
 | Verdicts correct | 18/18 | 18/18 |
 
 - **Before:** every claim re-reads its source (uncached) and makes its own model call with the source text in the prompt — 6 claims / 3 sources, so `src/pricing` is read and sent 4 times.
-- **After:** per-run source cache + claims grouped by source, so each source is read once and sent to the model once; verdicts unchanged.
+- **After:** per-run source cache + claims grouped by source, so each source is read once and sent to the model once; verdicts unchanged. Decomposition (raw per-call data): all 264 saved prompt tokens are pricing 390 → 126 (limits 96 and SLA 94 identical both sides); a single-claim pricing call was 97–98 prompt tokens for a 42-character source, so most of the saving is 3 fewer calls' fixed overhead + reasoning, not source resends.
 - Earlier deterministic-harness estimates (781 → 388 est. tokens) are superseded by the live numbers above.
 
 ## Reproduce

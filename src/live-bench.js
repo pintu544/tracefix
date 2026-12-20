@@ -11,7 +11,7 @@
 import * as Sentry from "@sentry/node";
 import { writeFileSync } from "node:fs";
 import { TASKS, makeTools } from "./agent.js";
-import { validateResponse, assertSingleServedModel, uniqueServedModels, routeLabel } from "./bench-validity.js";
+import { validateResponse, assertSingleServedModel, uniqueServedModels, routeLabel, median, parseRunCount, identicalPromptTokens } from "./bench-validity.js";
 
 const rawCalls = []; // per-call served model/usage/finish_reason for bench-raw-<date>.json
 
@@ -23,6 +23,15 @@ if (process.env.SENTRY_DSN) {
   Sentry.init({ dsn: process.env.SENTRY_DSN, tracesSampleRate: 1.0, environment: "tracefix-live-bench" });
 }
 const traced = Boolean(process.env.SENTRY_DSN);
+// --write replaces the published bench-summary.json (incl. its Sentry
+// conversation ids). An untraced run must not silently overwrite a traced
+// summary; opt in explicitly if that is really intended.
+if (process.argv.includes("--write") && !traced && process.env.TRACEFIX_ALLOW_UNTRACED_WRITE !== "1") {
+  throw new Error(
+    "--write without SENTRY_DSN would overwrite the traced bench-summary.json; " +
+      "set SENTRY_DSN, or TRACEFIX_ALLOW_UNTRACED_WRITE=1 to override",
+  );
+}
 
 async function modelVerdicts(sourceText, claims) {
   const prompt =
@@ -186,8 +195,7 @@ async function runAfter() {
   });
 }
 
-const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
-const RUNS = Number(process.env.TRACEFIX_RUNS || 3);
+const RUNS = parseRunCount(process.env.TRACEFIX_RUNS);
 const runs = [];
 let currentRun = -1, currentVariant = null;
 for (let i = 0; i < RUNS; i++) {
@@ -201,7 +209,12 @@ for (let i = 0; i < RUNS; i++) {
   console.log(`run ${i + 1}: before ${before.totalTokens} tok ${before.passed}/${before.total} | after ${after.totalTokens} tok ${after.passed}/${after.total}`);
   if (traced) console.log(`  conversations: before=${before.conversationId} after=${after.conversationId}`);
 }
-if (traced) await Sentry.flush(5000);
+// traced:true in the summary must mean spans actually flushed to Sentry,
+// not merely that a DSN was set.
+const flushed = traced ? await Sentry.flush(5000) : false;
+if (traced && !flushed) {
+  throw new Error("Sentry flush did not complete within 5s; refusing to report this run as traced");
+}
 
 const agg = (side) => ({
   sourceReads: median(runs.map((r) => r[side].sourceReads)),
@@ -214,9 +227,9 @@ const agg = (side) => ({
   passed: `${runs.reduce((s, r) => s + r[side].passed, 0)}/${runs.reduce((s, r) => s + r[side].total, 0)}`,
 });
 const before = agg("before"), after = agg("after");
-const servedModels = assertSingleServedModel(rawCalls, {
-  allowMixed: process.env.TRACEFIX_ALLOW_MIXED === "1",
-});
+const allowMixed = process.env.TRACEFIX_ALLOW_MIXED === "1";
+const servedModels = assertSingleServedModel(rawCalls, { allowMixed });
+const promptIdentical = identicalPromptTokens(runs);
 const { provider, route } = routeLabel(MODEL);
 const summary = {
   generatedAt: new Date().toISOString(),
@@ -226,18 +239,27 @@ const summary = {
       ? `Requested router \`${route}\`; served model(s) recorded per run from each response. `
       : "") +
     "Before = uncached re-read + one model call per claim. After = per-run source cache + claims grouped by source (source sent once). " +
-    "Same-model check is name-level (served model string), backed by identical prompt tokens across runs.",
+    "Same-model check is name-level (served model string)" +
+    (promptIdentical.before && promptIdentical.after
+      ? ", backed by identical prompt tokens across runs."
+      : "; prompt tokens were NOT identical across runs (see promptTokensIdentical).") +
+    (allowMixed ? " MIXED SERVED MODELS (TRACEFIX_ALLOW_MIXED=1): not a single-model paired comparison." : ""),
   requestedModel: MODEL,
   servedModels,
   // `model` is the single served model only; never a router name.
   ...(servedModels.length === 1 ? { model: servedModels[0] } : {}),
   provider,
-  traced,
+  traced: traced && flushed,
+  ...(allowMixed ? { allowMixed: true } : {}),
+  promptTokensIdentical: promptIdentical,
   runs: RUNS,
   before,
   after,
   tokenReductionPct: Math.round((1 - after.totalTokens / before.totalTokens) * 100),
-  perRun: runs,
+  perRun: runs.map((r) => ({
+    ...r,
+    tokenReductionPct: Math.round((1 - r.after.totalTokens / r.before.totalTokens) * 1000) / 10,
+  })),
 };
 console.log(JSON.stringify(summary, null, 2));
 if (process.argv.includes("--write")) {

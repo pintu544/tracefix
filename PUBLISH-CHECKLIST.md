@@ -15,9 +15,9 @@ Nothing in this repo is published/filed yet.
       `auto`, served deepseek-v4p1-flash-1214-ultrafast all 27 calls):
       median 848 -> 477 tokens (-44%), prompt 580 -> 316, reads 6 -> 3
       (+3 cache hits), calls 6 -> 3, latency 9.4s -> 4.2s, verdicts
-      18/18 both sides, per-run reduction about 44% each run. Raw calls:
+      18/18 both sides, per-run reduction 43.5-44.2% (43-44% each run). Raw calls:
       `bench-raw-2026-12-17.json`; 16 Dec glm bench kept historical only.
-- [x] `npm test` 9/9 (incl. mock-transport gen_ai span + validity gates);
+- [x] `npm test` 17/17 (20 Dec QA round: mock-transport invoke_agent/execute_tool spans + validity gates incl. strict verdict parsing, missing-usage refusal, median/run-count; live chat-span usage evidenced by traced bench, not unit tests). CI: .github/workflows/test.yml (npm ci + test + bench).
       deterministic `npm run bench` reproduces 781 -> 388 labelled estimates.
 - [x] Repo public, description/topics/homepage set:
       https://github.com/pintu544/tracefix (HTTP 200 checked 17 Dec).
@@ -31,6 +31,21 @@ Nothing in this repo is published/filed yet.
       (template: cover optional).
 - [x] DRAFT slideshow rebuilt from fixed graphics, DRAFT footer burned in,
       gitignored — timing QA only, NOT submittable.
+
+## QA round 20 Dec 2026 (Kiro claude-opus-5.5 review + probes)
+- Draft honesty fix: saving decomposition added (pricing prompts 390 -> 126
+  = all 264 prompt saving; limits/SLA identical both sides; most is 3 fewer
+  calls' fixed overhead + reasoning, not 42-char source resends). Title,
+  Bonus, latency wording (summed per-call wall time incl. network) fixed.
+- Code guards: strict boolean verdict parsing (no Boolean() coercion / first
+  bracket), missing/invalid usage refuses, router-path names refused, true
+  median + positive-integer TRACEFIX_RUNS, identical-prompt-tokens note only
+  when checked, Sentry flush failure refuses traced claim, untraced --write
+  cannot overwrite traced summary, harness --write goes to
+  bench-summary-harness.json, prototype-chain/unknown sources throw uncounted,
+  harness checker whole-token numbers + no vacuous pass. Tests 9 -> 17.
+- bench-summary.json / bench-raw-2026-12-17.json untouched (raw sums
+  re-verified == summary per-run; 27 calls, one served model, all stop).
 
 ## Blocked — needs the maintainer (in order)
 1. ~~Fireworks 412 / fresh traced run~~ DONE 17 Dec via Nexus router

@@ -13,7 +13,9 @@ Before publishing:
      so the disclosure below is voluntary and stays.
   2. Replace every TODO below (demo video, real Sentry dashboard screenshots).
   3. Check screenshots show no DSN, org slug, or account email.
-  4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 9/9).
+  4. gen_ai.* ops + gen_ai.usage.* attributes implemented 17 Dec (tests 17/17
+     after the 20 Dec QA round; mock-transport test covers invoke_agent +
+     execute_tool spans, not the live chat span — see Code section).
      Traced Nexus re-bench DONE 17 Dec (router `auto`, served
      deepseek-v4p1-flash-1214-ultrafast, 848 -> 477, -44%); no billing
      cleared, no spend. Graphics + narration audio regenerated to the
@@ -24,7 +26,7 @@ Tags: devchallenge, sentrychallenge (front matter)
 -->
 
 ---
-title: "Sentry traces showed my agent reading the same source 4 times. Fixing it cut tokens 44%"
+title: "Sentry traces showed my agent making 6 model calls for 3 sources. Grouping them cut tokens 44%"
 published: false
 tags: devchallenge, sentrychallenge
 ---
@@ -64,7 +66,7 @@ npm test
 npm run bench
 ```
 
-`npm test` runs nine tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, a mock-transport test asserting the traced run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes, and validity-gate tests (served-model recording, router-name and truncated-reply refusal, mixed-model refusal). The live grouping path is checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
+`npm test` runs seventeen tests: the before behavior (6 reads, 0 cache hits), the after behavior (3 reads, 3 cache hits, verdicts unchanged), the token direction in the deterministic harness, a mock-transport test asserting the traced harness run emits `gen_ai.invoke_agent` / `gen_ai.execute_tool` spans with conversation and tool attributes, and validity-gate tests (served-model recording, router-name and truncated-reply refusal, mixed-model refusal, strict boolean verdict parsing, missing-usage refusal, true median and run-count validation). The live grouping path and the `gen_ai.chat` usage attributes are checked by the bench runs recorded in `bench-summary.json`, not by unit tests. `npm run bench` runs the deterministic harness without a model key. The live benchmark needs `FIREWORKS_API_KEY`, and tracing needs `SENTRY_DSN`:
 
 ```bash
 TRACEFIX_MODEL=auto FIREWORKS_API_KEY=... SENTRY_DSN=... npm run bench:live:write
@@ -152,9 +154,9 @@ export function makeTools({ cache = false } = {}) {
       stats.cacheHits++;
       return store.get(id);
     }
+    if (!Object.hasOwn(SOURCES, id)) throw new Error(`unknown source ${id}`);
     stats.sourceReads++;
     const text = SOURCES[id];
-    if (!text) throw new Error(`unknown source ${id}`);
     stats.tokens += Math.ceil(text.length / 4) + 120; // estimate, harness only
     if (cache) store.set(id, text);
     return text;
@@ -182,7 +184,7 @@ for (const [source, tasks] of bySource) {
 }
 ```
 
-Credit where it is due: the token saving comes from grouping, because the source text goes to the model once per source instead of once per claim. The cache only removes repeat reads. In this harness a read is an in-memory lookup, so the cache saves no tokens and no measurable time here. It would matter with real file or network reads, and the trace would show that in the `execute_tool` spans. In these traces the expensive repeated span is the `chat` call carrying the same source text. One implementation note: in the after-fix run the bench still calls the read tool once per claim, so the cache path is exercised and visible in the trace as `tracefix.cache_hit` spans; grouping alone would need only three reads and no cache.
+Credit where it is due: the token saving comes from grouping, and mostly not from the source text itself. The pricing source is 42 characters, yet each single-claim pricing call cost 97-98 prompt tokens, and the grouped four-claim call cost 126. Most of a call's prompt is the fixed instruction text and the claim, and each call also produces its own reasoning completion. Removing three calls removes three copies of that fixed overhead and three reasoning completions; not resending the 42-character source three extra times is the smaller part. The cache only removes repeat reads. In this harness a read is an in-memory lookup, so the cache saves no tokens and no measurable time here. It would matter with real file or network reads, and the trace would show that in the `execute_tool` spans. In these traces the expensive repeated span is the whole `chat` call, not the read and not mainly the source bytes inside it. One implementation note: in the after-fix run the bench still calls the read tool once per claim, so the cache path is exercised and visible in the trace as `tracefix.cache_hit` spans; grouping alone would need only three reads and no cache.
 
 The cache is per run, in memory, with no expiry. That is fine here because a run is short and the sources do not change mid-run. A long-lived agent reading sources that change would need a freshness rule, and that is a different design problem than the one the trace showed.
 
@@ -197,12 +199,12 @@ I ran the pair three times against a live model via the Fireworks Nexus router (
 | Prompt tokens | 580 | 316 |
 | Completion tokens | 268 | 161 |
 | Total tokens | 848 | 477 (-44%) |
-| Model latency (summed) | 9.4 s | 4.2 s |
+| Summed model-call latency | 9.4 s | 4.2 s |
 | Verdicts correct | 18/18 | 18/18 |
 
-Per run, total tokens went 848 to 477, 840 to 475, and 854 to 477, a reduction of about 44% in every run. Each table row is that metric's own median, so rows can come from different runs. Verdicts were 6/6 in every run on both sides, including the two claims that should be rejected.
+Per run, total tokens went 848 to 477, 840 to 475, and 854 to 477, a reduction of 43-44% in every run (43.8%, 43.5%, and 44.2%). Each table row is that metric's own median, so rows can come from different runs. Verdicts were 6/6 in every run on both sides, including the two claims that should be rejected.
 
-The prompt token drop is the part I trust most. Prompt tokens were identical in all three runs on each side (580 before, 316 after) because the prompts are deterministic. The source text simply stops being sent four times. Completion tokens moved around more, which is normal model variance, and they are part of why the headline number is 44% and not a rounder claim.
+The prompt token drop is the part I trust most. Prompt tokens were identical in all three runs on each side (580 before, 316 after) because the prompts are deterministic. All 264 saved prompt tokens come from the pricing claims: four single-claim calls at 390 prompt tokens in total became one grouped call at 126, while the limits and SLA calls cost exactly the same on both sides (96 and 94). And as noted above, most of that 264 is fixed per-call overhead disappearing with the three removed calls, not the 42-character source. Completion tokens moved around more, which is normal model variance, and they are part of why the headline number is 44% and not a rounder claim.
 
 ### Caveats
 
@@ -210,7 +212,7 @@ The claim set is tiny and synthetic. Six claims, three one-line sources, one mod
 
 Grouping claims by source also changes the prompt shape, not just the token count. One call now judges four claims at once instead of one claim per call. Verdicts held here, but on harder claims a grouped prompt could behave differently, and that needs its own test before anyone copies the pattern.
 
-Latency is summed model time from the harness, not end-to-end wall clock, and three runs is too few to say much about latency anyway. I am reporting it because it moved in the same direction, not because 4.2 s is a promise.
+Latency is the summed wall time of the model calls as measured by the harness (fetch included, so network time is in there), not the whole run's wall clock, and three runs is too few to say much about latency anyway. I am reporting it because it moved in the same direction, not because 4.2 s is a promise.
 
 An earlier version of this benchmark used a deterministic stand-in checker with estimated tokens (781 to 388). Those estimates are superseded by the live numbers above and I have left them out of the results on purpose.
 
@@ -227,7 +229,7 @@ The repo also has three summary graphics under `screenshots/`. They are labelled
 
 ## Bonus
 
-The wasted tokens are the bonus finding: the same one-line pricing source was sent to the model four times, once per claim about it. Grouping claims by source is what removed that waste; the traces showed which repeated span carried the cost: the `chat` call carrying the source text, not the read itself.
+The wasted tokens are the bonus finding, with a correction to my first reading of it. The same one-line pricing source was sent to the model four times, once per claim about it, but the source is 42 characters and each of those calls cost about 97 prompt tokens. The waste was mostly the repeated call itself: fixed instruction text in every prompt, plus a fresh reasoning completion per call. Grouping claims by source removed three of those calls. The traces showed which repeated span carried the cost, the `chat` span, and the per-call usage on those spans is what let me see the source bytes were the small part.
 
 ## Credits and disclosure
 

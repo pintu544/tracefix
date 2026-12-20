@@ -23,8 +23,9 @@ on `gen_ai.*` ops/attributes. Code was fixed 17 Dec:
   the Fireworks usage response, input/output messages)
 - Agent span carries total `gen_ai.usage.*`; bench prints both conversation
   ids per run for exact lookup
-- Verified locally: `npm test` 9/9, including a mock-transport test that
-  asserts the emitted envelope's gen_ai ops/attributes. Dashboard visibility
+- Verified locally: `npm test` 17/17 (20 Dec QA round), including a mock-transport test that
+  asserts the harness envelope's invoke_agent/execute_tool ops/attributes
+  (live chat-span usage is evidenced by the traced bench, not unit tests). Dashboard visibility
   is still unverified until someone looks.
 
 Fresh traced run DONE 17 Dec via Nexus router `auto` (served

@@ -6,6 +6,9 @@ import {
   uniqueServedModels,
   isRouterName,
   routeLabel,
+  median,
+  parseRunCount,
+  identicalPromptTokens,
 } from "../src/bench-validity.js";
 
 const ok = (model, content = "[true,false]") => ({
@@ -55,4 +58,51 @@ test("route label names the Nexus router honestly", () => {
     provider: "Fireworks",
     route: null,
   });
+});
+
+
+test("verdict parsing is strict: no coercion, no first-bracket extraction", () => {
+  // '["false"]' must not coerce to [true]; prose brackets must not be
+  // mistaken for the verdict array; non-booleans are refused.
+  assert.throws(() => validateResponse(ok("m", '["false"]'), 1), /boolean array/);
+  assert.throws(() => validateResponse(ok("m", "Claim [1] is unsupported: [false]"), 1), /unparseable/);
+  assert.throws(() => validateResponse(ok("m", '[0,"no"]'), 2), /boolean array/);
+  assert.deepEqual(validateResponse(ok("m", " [true, false] "), 2).verdicts, [true, false]);
+});
+
+test("missing or invalid usage fails instead of recording 0 tokens", () => {
+  const noUsage = ok("m", "[true]");
+  delete noUsage.usage;
+  assert.throws(() => validateResponse(noUsage, 1), /usage/);
+  const bad = ok("m", "[true]");
+  bad.usage = { prompt_tokens: -5, completion_tokens: "x" };
+  assert.throws(() => validateResponse(bad, 1), /usage/);
+});
+
+test("router paths are not served models", () => {
+  assert.equal(isRouterName("accounts/fireworks/routers/auto"), true);
+  assert.throws(() => validateResponse(ok("accounts/fireworks/routers/auto"), 2), /router name/);
+  assert.equal(isRouterName("deepseek-v4p1-flash-1214-ultrafast"), false);
+});
+
+test("median is a true median and refuses an empty sample", () => {
+  assert.equal(median([840, 848, 854]), 848);
+  assert.equal(median([840, 854]), 847);
+  assert.throws(() => median([]), /empty/);
+});
+
+test("run count must be a positive integer", () => {
+  assert.equal(parseRunCount(undefined), 3);
+  assert.equal(parseRunCount("5"), 5);
+  for (const bad of ["0", "-1", "2.5", "abc"]) {
+    assert.throws(() => parseRunCount(bad), /positive integer/);
+  }
+});
+
+test("identicalPromptTokens reports per side, not assumed", () => {
+  const runs = [
+    { before: { promptTokens: 580 }, after: { promptTokens: 316 } },
+    { before: { promptTokens: 580 }, after: { promptTokens: 320 } },
+  ];
+  assert.deepEqual(identicalPromptTokens(runs), { before: true, after: false });
 });

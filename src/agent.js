@@ -16,9 +16,11 @@ export function makeTools({ cache = false } = {}) {
   async function readSource(id) {
     stats.toolCalls++;
     if (cache && store.has(id)) { stats.cacheHits++; return store.get(id); }
+    // Own-property check: SOURCES["toString"] etc. must not resolve via the
+    // prototype chain, and a failed lookup is not a source read.
+    if (!Object.hasOwn(SOURCES, id)) throw new Error(`unknown source ${id}`);
     stats.sourceReads++;
     const text = SOURCES[id];
-    if (!text) throw new Error(`unknown source ${id}`);
     stats.tokens += Math.ceil(text.length / 4) + 120; // tool-result tokens, labelled estimate
     if (cache) store.set(id, text);
     return text;
@@ -35,10 +37,16 @@ export const TASKS = [
   { claim: "Free tier allows 10 projects", source: "src/pricing", expect: false },
 ];
 
-function verdict(claim, text) {
+export function verdict(claim, text) {
   // Tiny deterministic checker standing in for the model call in the harness.
+  // No number in the claim = nothing this checker can verify, so it must not
+  // vacuously pass. Numbers match as whole tokens, not substrings ("$2" is
+  // not supported by "$20", "3 projects" is not supported by "30 projects").
   const nums = claim.match(/\d+(\.\d+)?/g) || [];
-  return nums.every((n) => text.includes(n));
+  if (nums.length === 0) return false;
+  return nums.every((n) =>
+    new RegExp(`(?<![\\d.])${n.replace(".", "\\.")}(?![\\d.])`).test(text),
+  );
 }
 
 export async function runAgent({ cache = false, traced = false, conversationId } = {}) {
